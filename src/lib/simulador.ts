@@ -1,6 +1,5 @@
 // Cálculo do modelo "diferença PVTAC e GECJAO" (Ofício-Circular CNMP 57/2026).
-// Segue as colunas R a Y da planilha-modelo a partir das colunas de entrada (G a Q), exceto a base
-// da GECJAO (T), que aqui é igual à base da PVTAC,
+// Reproduz as colunas R a Y da planilha-modelo a partir das colunas de entrada (G a Q),
 // mais os limites opcionais de folga do teto e de 35% para indenizações.
 
 export const CATEGORIAS = [

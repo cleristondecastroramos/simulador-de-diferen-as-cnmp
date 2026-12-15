@@ -1,6 +1,6 @@
 # Regras de cálculo
 
-Este documento descreve como o simulador calcula a diferença de PVTAC e GECJAO de cada membro em cada competência. O cálculo segue as colunas **R a Y** da planilha-modelo do Ofício-Circular CNMP nº 57/2026, com uma diferença na base da GECJAO (coluna T), explicada na seção 2.
+Este documento descreve como o simulador calcula a diferença de PVTAC e GECJAO de cada membro em cada competência. O cálculo reproduz as colunas **R a Y** da planilha-modelo do Ofício-Circular CNMP nº 57/2026.
 
 O código fica em [`src/lib/simulador.ts`](../src/lib/simulador.ts), nas funções `modelo`, `espaco35`, `calcular` e `centavos`. Os testes ficam em [`src/test/simulador.test.ts`](../src/test/simulador.test.ts).
 
@@ -49,7 +49,7 @@ Observações:
 
 - **V e W são compensadas entre si.** Se a PVTAC foi paga a mais e a GECJAO a menos, as duas diferenças se somam, e só o resultado positivo é pago.
 - A **diferença bruta** é `MAX(0 ; V + W)`: o valor antes de qualquer limite.
-- **Diferença em relação à planilha-modelo:** na planilha, a base da GECJAO é `MIN(G + H + I + S ; teto)`, ou seja, inclui a PVTAC devida. No simulador e no script do levantamento, a base da GECJAO é igual à base da PVTAC (`T = R`), porque a PVTAC é indenizatória. Por isso, os valores do app não coincidem com os da planilha-modelo recalculada quando a fórmula dela não é ajustada.
+- **Base da GECJAO (T):** na planilha-modelo, a coluna T repete a base da PVTAC (`T = R`), porque a PVTAC é indenizatória e não entra. Numa versão anterior da planilha, a fórmula era `MIN(G + H + I + S ; teto)`, com a PVTAC devida somada à base. Um `dados_simulador.csv` gerado com essa versão anterior não confere com o app.
 - As alíquotas P e Q vêm do arquivo com 10 casas decimais, para reproduzir o cálculo com precisão.
 
 ---

@@ -2,7 +2,7 @@
 
 Ferramenta de **análise de cenários** para a diferença de **PVTAC** (Parcela de Valorização por Tempo de Atuação na Carreira) e **GECJAO** (Gratificação por Exercício Cumulativo de Jurisdição, Acervo e Ofícios) dos membros do Ministério Público do Estado do Piauí (MPPI), nas competências de **maio a setembro de 2026**, segundo o Ofício-Circular CNMP nº 57/2026.
 
-O simulador segue as fórmulas da planilha-modelo, com uma diferença: a base da GECJAO é igual à base da PVTAC, sem somar a PVTAC devida (a planilha-modelo soma). Ele permite comparar o efeito de cada parâmetro: a limitação à folga do teto, o limite de 35% para indenizações, o valor do teto e as indenizações que entram nesse limite. Para cada membro, ele mostra o contracheque, o comparativo entre o valor pago e o valor devido e a memória de cálculo mês a mês. Também gera o relatório para impressão e o arquivo de lançamentos para a folha.
+O simulador reproduz o cálculo da planilha-modelo, em que a base da GECJAO é igual à base da PVTAC (a PVTAC, indenizatória, não entra nessa base). Ele permite comparar o efeito de cada parâmetro: a limitação à folga do teto, o limite de 35% para indenizações, o valor do teto e as indenizações que entram nesse limite. Para cada membro, ele mostra o contracheque, o comparativo entre o valor pago e o valor devido e a memória de cálculo mês a mês. Também gera o relatório para impressão e o arquivo de lançamentos para a folha.
 
 > O sistema serve para **analisar cenários e apoiar decisões**. Nenhum parâmetro vem pré-definido como decisão tomada: os valores iniciais são só um ponto de partida para a simulação.
 
@@ -53,12 +53,12 @@ O passo a passo completo de cada tela está no [Guia de uso](docs/guia-de-uso.md
 
 ## Documentação
 
-| Documento                                       | Conteúdo                                                                                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [Guia de uso](docs/guia-de-uso.md)              | Cada tela e botão, o que cada parâmetro faz e como ler os resultados, o detalhamento e os relatórios                          |
-| [Regras de cálculo](docs/calculo.md)            | Fórmulas das colunas R a Y, diferença em relação à planilha-modelo, limites, arredondamento, conferência e exemplos numéricos |
-| [Arquivos de entrada e saída](docs/arquivos.md) | Formato e colunas do `dados_simulador.csv`, do `contracheques_simulador.csv` e do CSV de lançamentos exportado                |
-| [Desenvolvimento](docs/desenvolvimento.md)      | Tecnologias, estrutura do código, comandos, testes, regras do projeto e integração com o Lovable                              |
+| Documento                                       | Conteúdo                                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Guia de uso](docs/guia-de-uso.md)              | Cada tela e botão, o que cada parâmetro faz e como ler os resultados, o detalhamento e os relatórios           |
+| [Regras de cálculo](docs/calculo.md)            | Fórmulas das colunas R a Y da planilha-modelo, limites, arredondamento, conferência e exemplos numéricos       |
+| [Arquivos de entrada e saída](docs/arquivos.md) | Formato e colunas do `dados_simulador.csv`, do `contracheques_simulador.csv` e do CSV de lançamentos exportado |
+| [Desenvolvimento](docs/desenvolvimento.md)      | Tecnologias, estrutura do código, comandos, testes, regras do projeto e integração com o Lovable               |
 
 ---
 
