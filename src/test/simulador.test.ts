@@ -1,10 +1,149 @@
 import { describe, it, expect } from "vitest";
-import { valorAPagar, type Linha } from "../lib/simulador";
-const r: Linha = { competencia: "mai/2026", matricula: "1", nome: "X", subsidio: 10000, gecjao_paga: 2000, verbas_ind: 1000, dif_pvtac: 600, dif_gecjao: 500, folga_teto: 800 };
-describe("valorAPagar", () => {
-  it("sem limites soma as diferenças", () => expect(valorAPagar(r, { folga: false, limite: "nenhum", teto: 46366.19 })).toBe(1100));
-  it("limita à folga do teto", () => expect(valorAPagar(r, { folga: true, limite: "nenhum", teto: 46366.19 })).toBe(800));
-  it("limita a 35% do subsídio", () => expect(valorAPagar(r, { folga: false, limite: "subsidio", teto: 46366.19 })).toBe(500));
-  it("limita a 35% do teto", () => expect(valorAPagar({ ...r, verbas_ind: 14000 }, { folga: false, limite: "teto", teto: 46366.19 })).toBe(228.17));
-  it("nunca negativo", () => expect(valorAPagar({ ...r, dif_pvtac: -5000 }, { folga: false, limite: "nenhum", teto: 1 })).toBe(0));
+import {
+  calcular,
+  centavos,
+  exportCSV,
+  parseCSV,
+  todasCategorias,
+  CATEGORIAS,
+  type Cenario,
+  type Linha,
+} from "../lib/simulador";
+
+// Dados fictícios. Valores esperados calculados à mão pelas fórmulas do modelo.
+const zeros = Object.fromEntries(CATEGORIAS.map((c) => [c.key, 0])) as Linha["ind"];
+const r: Linha = {
+  competencia: "mai/2026",
+  matricula: "1",
+  nome: "Fulano",
+  situacao: "Ativo",
+  faz_jus: true,
+  G: 10000,
+  H: 1000,
+  I: 0,
+  J: 0,
+  K: 1500,
+  L: 2000,
+  M: 1500,
+  O: 0,
+  P: 0.15,
+  Q: 0.2,
+  N: 46366.19,
+  ind: { ...zeros, ind_licenca_premio: 1000, ind_auxilio_saude: 500 },
+  ref: null,
+};
+const base: Cenario = {
+  folga: false,
+  limite: "nenhum",
+  teto: 46366.19,
+  contaGecjao: true,
+  categorias: todasCategorias(),
+};
+
+describe("modelo (colunas R a Y)", () => {
+  // R = 11000; S = 0,15 × 11000 = 1650; T = 12650; U = 0,2 × 12650 = 2530; V = 150; W = 530
+  it("sem limites: V + W", () => {
+    const x = calcular(r, base);
+    expect(x.V).toBeCloseTo(150, 9);
+    expect(x.W).toBeCloseTo(530, 9);
+    expect(x.valor).toBe(680);
+    expect(x.limitadoPor).toBeNull();
+  });
+  it("teto menor limita a base da GECJAO", () => {
+    // T = min(12650; 12000) = 12000 → U = 2400 → W = 400
+    expect(calcular(r, { ...base, teto: 12000 }).valor).toBe(550);
+  });
+  it("limita à folga do teto", () => {
+    // X = 15000 − (10000 + 1000 + 1500 + 2000) = 500
+    const x = calcular(r, { ...base, teto: 15000, folga: true });
+    expect(x.valor).toBe(500);
+    expect(x.limitadoPor).toBe("folga");
+  });
+  it("sem direito à GECJAO, a diferença negativa vira zero", () => {
+    expect(calcular({ ...r, faz_jus: false }, base).valor).toBe(0);
+  });
+  it("aposentado sem paridade: PVTAC sobre o subsídio", () => {
+    // S = 0,15 × 10000 = 1500 → V = 0
+    expect(calcular({ ...r, situacao: "Aposentado sem paridade" }, base).V).toBeCloseTo(0, 9);
+  });
+});
+
+describe("limite de 35%", () => {
+  it("com todas as indenizações: espaço = 3500 − (2000 + 1500) = 0", () => {
+    const x = calcular(r, { ...base, limite: "subsidio" });
+    expect(x.valor).toBe(0);
+    expect(x.limitadoPor).toBe("35%");
+  });
+  it("sem a licença-prêmio: espaço = 3500 − 2500 = 1000, não limita", () => {
+    const c = {
+      ...base,
+      limite: "subsidio" as const,
+      categorias: { ...todasCategorias(), ind_licenca_premio: false },
+    };
+    expect(calcular(r, c).valor).toBe(680);
+  });
+  it("limite parcial: espaço = 3500 − (2000 + 1200) = 300", () => {
+    const r2 = { ...r, M: 1200, ind: { ...r.ind, ind_licenca_premio: 0, ind_auxilio_saude: 1200 } };
+    expect(calcular(r2, { ...base, limite: "subsidio" }).valor).toBe(300);
+  });
+  it("sem contar a GECJAO: espaço = 3500 − 1500 = 2000", () => {
+    expect(calcular(r, { ...base, limite: "subsidio", contaGecjao: false }).valor).toBe(680);
+  });
+  it("35% do teto: espaço = 16228,17 − 3500", () => {
+    expect(calcular(r, { ...base, limite: "teto" }).valor).toBe(680);
+    expect(
+      calcular(
+        { ...r, M: 14000, ind: { ...r.ind, ind_licenca_premio: 13500 } },
+        { ...base, limite: "teto" },
+      ).valor,
+    ).toBe(228.17);
+  });
+});
+
+describe("arredondamento", () => {
+  it("meio centavo para cima", () => {
+    expect(centavos(0.125)).toBe(0.13);
+    expect(centavos(1.005)).toBe(1.01);
+    expect(centavos(2.675)).toBe(2.68);
+    expect(centavos(2.6749)).toBe(2.67);
+  });
+});
+
+describe("arquivo", () => {
+  const cab =
+    "competencia;matricula;nome;situacao;faz_jus_gecjao;subsidio;ats;outras_rem;gaju;pvtac_paga;gecjao_paga;verbas_ind;teto;pago_outro_orgao;aliq_pvtac;aliq_gecjao;" +
+    CATEGORIAS.map((c) => c.key).join(";") +
+    ";ref_dif_nao";
+  const lin =
+    "mai/2026;1;Fulano;Ativo;Sim;10000,00;1000,00;0,00;0,00;1500,00;2000,00;1500,00;46366,19;0,00;0,1500000000;0,2000000000;1000,00;0,00;0,00;0,00;500,00;0,00;0,00;0,00;680,000000";
+  it("lê o dados_simulador.csv", () => {
+    const [x] = parseCSV("﻿" + cab + "\r\n" + lin + "\r\n");
+    expect(x!.G).toBe(10000);
+    expect(x!.P).toBe(0.15);
+    expect(x!.ind.ind_licenca_premio).toBe(1000);
+    expect(x!.ref).toBe(680);
+    expect(calcular(x!, base).valor).toBe(680);
+  });
+  it("recusa arquivo no formato antigo", () => {
+    expect(() => parseCSV("competencia;matricula;nome\nmai/2026;1;X")).toThrow(/Colunas ausentes/);
+  });
+  it("recusa tipos de indenização que não somam verbas_ind", () => {
+    expect(() =>
+      parseCSV(cab + "\n" + lin.replace(";1500,00;46366,19", ";1600,00;46366,19")),
+    ).toThrow(/não somam/);
+  });
+  it("exporta por competência e nome, só valores > 0", () => {
+    const a = { ...r, nome: "Beltrano", competencia: "jun/2026" };
+    const b = { ...r, nome: "Ciclano" };
+    const out = exportCSV([
+      { r: a, v: 10.5 },
+      { r: b, v: 0 },
+      { r, v: 1234.56 },
+    ]).split("\r\n");
+    expect(out).toEqual([
+      "﻿matricula;nome;competencia;rubrica;descricao;valor",
+      "1;Fulano;mai/2026;Ofício CNMP 57/2026;Ofício 57/2026 CNMP;1234,56",
+      "1;Beltrano;jun/2026;Ofício CNMP 57/2026;Ofício 57/2026 CNMP;10,50",
+    ]);
+  });
 });

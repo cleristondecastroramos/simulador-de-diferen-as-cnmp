@@ -1,42 +1,29 @@
 # Simulador de Diferenças CNMP
 
-Crie um app web simples em React + Tailwind, em português, chamado "Simulador Ofício CNMP 57/2026 – PVTAC e GECJAO". Sem login e sem banco de dados: tudo roda no navegador.
+Simulador da diferença de PVTAC e GECJAO (Ofício-Circular CNMP nº 57/2026), competências de maio a setembro de 2026. Roda só no navegador: sem login, sem banco de dados e sem envio dos dados a servidores.
 
-1. Importação: botão para carregar um arquivo CSV (separador ";", decimal com vírgula, codificação UTF-8 com BOM). O arquivo tem uma linha por membro e competência, com as colunas: competencia, matricula, nome, subsidio, gecjao_paga, verbas_ind, dif_pvtac, dif_gecjao, folga_teto. Os dados ficam só na memória e não são enviados a nenhum servidor.
+## Uso
 
-2. Controles de cenário:
+1. Gere o arquivo `dados_simulador.csv` com o script do levantamento (`python scripts/calculo_oficio57.py`, fora deste repositório).
+2. Carregue o arquivo na tela. O app confere o cálculo com o valor oficial de cada linha e mostra o resultado da conferência.
+3. Escolha o cenário: limite pela folga do teto (Sim/Não), limite de 35% para indenizações (sem limite, 35% do subsídio ou 35% do teto), valor do teto e quais indenizações contam no limite de 35%.
+4. Exporte os lançamentos do cenário escolhido, no layout da folha.
 
-- "Diferença limitada à folga do teto?": Sim / Não (padrão: Não).
+**Nunca grave o CSV com dados de membros neste repositório.** Os testes usam apenas dados fictícios.
 
-- "Limite de 35% para indenizações": Sem limite / 35% do subsídio / 35% do teto (padrão: Sem limite).
+## Cálculo
 
-- Campo "Teto", com o valor padrão 46366,19.
+Em `src/lib/simulador.ts`, testado em `src/test/simulador.test.ts`. Reproduz as colunas R a Y da planilha-modelo:
 
-3. Cálculo por linha:
+- R = MIN(G + H + I; teto); S = P × R (P × G para aposentado sem paridade e pensionista); T = MIN(G + H + I + S; teto)
+- U = Q × T, se faz jus à GECJAO e é ativo ou cedido; V = S − K; W = U − L
+- X (folga) = MAX(0; teto − (G + H + I + J + K + L + O))
+- diferença = MAX(0; V + W), limitada a X (se a folga se aplica) e a MAX(0; 35% × base − indenizações marcadas) (se o limite de 35% se aplica)
+- lançamento = diferença arredondada ao centavo, meio centavo para cima
 
-- bruto = max(0, dif_pvtac + dif_gecjao)
+## Arquivo de entrada (`dados_simulador.csv`)
 
-- Se o limite da folga do teto estiver em "Sim": bruto = min(bruto, folga_teto)
-
-- Se houver limite de 35%: base = subsidio (ou teto), espaço = max(0, 0,35 × base − (gecjao_paga + verbas_ind)) e bruto = min(bruto, espaço)
-
-- valor_a_pagar = max(0, bruto), arredondado ao centavo
-
-4. Tela:
-
-- Cards com o total a pagar, o número de membros com diferença e o número de lançamentos (> 0).
-
-- Tabela por competência (mai a set/2026).
-
-- Gráfico de barras por competência.
-
-- Tabela por membro com busca, ordenação e detalhe mês a mês.
-
-- Comparativo dos 6 cenários lado a lado.
-
-- Botão para exportar os lançamentos do cenário escolhido em CSV, com as colunas matricula; nome; competencia; rubrica "Ofício CNMP 57/2026"; descricao "Ofício 57/2026 CNMP"; valor.
-
-Use valores em reais no formato brasileiro. Visual limpo e institucional.
+Separador `;`, decimal com vírgula, UTF-8 com BOM, uma linha por membro e competência. Colunas: competencia, matricula, nome, situacao, faz_jus_gecjao, subsidio, ats, outras_rem, gaju, pvtac_paga, gecjao_paga, verbas_ind, teto, pago_outro_orgao, aliq_pvtac, aliq_gecjao, ind_licenca_premio, ind_ferias, ind_terco_ferias, ind_abono_permanencia, ind_auxilio_saude, ind_primeira_infancia, ind_redutor_teto, ind_estornos_devolucoes e, opcional, ref_dif_nao (valor oficial para conferência). Os tipos de indenização precisam somar verbas_ind.
 
 This project was built with [Lovable](https://lovable.dev).
 
