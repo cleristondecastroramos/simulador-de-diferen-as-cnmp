@@ -66,8 +66,7 @@ export function AjudaFolga({ folga, teto }: { folga: boolean; teto: number }) {
       </p>
       <Opcao ativa={!folga} nome="Não">
         a diferença de cada mês é paga inteira, sem comparar com a folga. As bases de cálculo da
-        PVTAC e da GECJAO continuam limitadas ao teto. Foi a opção decidida pela chefia em
-        14/12/2026.
+        PVTAC e da GECJAO continuam limitadas ao teto.
       </Opcao>
       <Opcao ativa={folga} nome="Sim">
         a diferença de cada mês fica limitada à folga. Quem já recebe, somando essas parcelas, um
@@ -90,8 +89,7 @@ export function AjudaLimite35({ limite, teto }: { limite: Limite35; teto: number
       </p>
       <p>A diferença do mês é paga até o valor do espaço. Se o espaço for zero, nada é pago.</p>
       <Opcao ativa={limite === "nenhum"} nome="Sem limite">
-        a diferença é paga inteira, sem verificar os 35%. A aplicação desse limite ainda está
-        pendente de decisão da chefia.
+        a diferença é paga inteira, sem verificar os 35%.
       </Opcao>
       <Opcao ativa={limite === "subsidio"} nome="35% do subsídio">
         a base é o subsídio do próprio membro no mês. Exemplo: subsídio de R$ 40.000,00 → 35% = R$
@@ -138,9 +136,8 @@ const TEXTO_IND: Record<string, { codigos: string; texto: React.ReactNode }> = {
     texto: (
       <>
         Gratificação por exercício cumulativo de ofícios e de funções da administração superior, com
-        as diferenças, estornos e devoluções do mês. Segundo a orientação recebida, a GECJAO é
-        indenizatória e por isso entra na conta proposta para o limite. É paga todo mês a quem
-        acumula ofício ou exerce função.
+        as diferenças, estornos e devoluções do mês. Tem natureza indenizatória e, por isso, pode
+        ser considerada no limite. É paga todo mês a quem acumula ofício ou exerce função.
       </>
     ),
   },
@@ -278,14 +275,53 @@ export function AjudaListaIndenizacoes() {
         diferença.
       </p>
       <p className="mt-2">
-        Todos marcados reproduz a proposta do relatório de conferência (GECJAO paga + todas as
-        verbas indenizatórias). Cabe à chefia decidir quais devem contar, por exemplo, se as
-        indenizações eventuais de férias e de licença-prêmio entram.
+        Com todos os itens marcados, a conta considera a GECJAO paga e todas as verbas
+        indenizatórias. Desmarcando itens, é possível comparar cenários, por exemplo, com e sem as
+        indenizações eventuais de férias e de licença-prêmio.
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
         Entre parênteses, ao lado de cada item, está o total pago de maio a setembro. Os itens só
         têm efeito quando um limite de 35% está selecionado.
       </p>
+    </Ajuda>
+  );
+}
+
+export function AjudaTeto({ teto, tetoArquivo }: { teto: number; tetoArquivo: number | null }) {
+  const alterado = tetoArquivo !== null && Math.abs(teto - tetoArquivo) > 0.005;
+  return (
+    <Ajuda titulo="Teto (R$)">
+      <p>
+        Teto remuneratório constitucional usado em todos os meses da simulação. Ao abrir o arquivo,
+        o campo recebe o valor que veio nele
+        {tetoArquivo !== null ? ` (${brl(tetoArquivo)})` : ""}.
+      </p>
+      <p className="mt-2 font-semibold">Onde o teto entra no cálculo:</p>
+      <ul className="ml-4 list-disc">
+        <li>
+          <b>Base da PVTAC:</b> subsídio + ATS + outras remuneratórias, limitada ao teto.
+        </li>
+        <li>
+          <b>Base da GECJAO:</b> a base acima + a PVTAC devida, também limitada ao teto.
+        </li>
+        <li>
+          <b>Folga:</b> teto − parcelas já pagas no mês (usada quando a diferença é limitada à
+          folga).
+        </li>
+        <li>
+          <b>35% do teto:</b> 35% × {brl(teto)} = {brl(0.35 * teto)} (usado quando essa base é
+          escolhida para o limite de 35%).
+        </li>
+      </ul>
+      <p className="mt-2">
+        Mudar o valor permite simular outro teto: as bases, a folga e o limite de 35% são
+        recalculados. Os valores pagos que vieram no arquivo não mudam.
+      </p>
+      {alterado && (
+        <p className="mt-2 rounded bg-accent px-2 py-1 text-xs">
+          O teto em uso ({brl(teto)}) é diferente do que veio no arquivo ({brl(tetoArquivo!)}).
+        </p>
+      )}
     </Ajuda>
   );
 }

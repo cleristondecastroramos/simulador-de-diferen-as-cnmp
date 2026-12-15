@@ -35,7 +35,7 @@ export type Linha = {
   /** teto informado no arquivo */
   N: number;
   ind: Record<CatKey, number>;
-  /** dif_a_pagar oficial (cenário "Não", sem limite de 35%), para conferência */
+  /** dif_a_pagar da planilha-modelo (sem limite de folga e sem limite de 35%), para conferência */
   ref: number | null;
 };
 
@@ -189,7 +189,7 @@ export function calcular(r: Linha, c: Cenario): Resultado {
 
 export const valorAPagar = (r: Linha, c: Cenario) => calcular(r, c).valor;
 
-/** Arredonda ao centavo, meio centavo para cima, como o script oficial (8 casas antes de arredondar). */
+/** Arredonda ao centavo, meio centavo para cima, como o script do levantamento (8 casas antes de arredondar). */
 export function centavos(x: number): number {
   const neg = x < 0;
   const [int, dec = ""] = Math.abs(x).toFixed(8).split(".");

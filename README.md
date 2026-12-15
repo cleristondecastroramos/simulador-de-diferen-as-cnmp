@@ -5,7 +5,7 @@ Simulador da diferença de PVTAC e GECJAO (Ofício-Circular CNMP nº 57/2026), c
 ## Uso
 
 1. Gere o arquivo `dados_simulador.csv` com o script do levantamento (`python scripts/calculo_oficio57.py`, fora deste repositório).
-2. Carregue o arquivo na tela. O app confere o cálculo com o valor oficial de cada linha e mostra o resultado da conferência.
+2. Carregue o arquivo na tela. O app confere o cálculo com o valor da planilha-modelo em cada linha e mostra o resultado da conferência.
 3. Escolha o cenário: limite pela folga do teto (Sim/Não), limite de 35% para indenizações (sem limite, 35% do subsídio ou 35% do teto), valor do teto e quais indenizações contam no limite de 35%.
 4. Exporte os lançamentos do cenário escolhido, no layout da folha.
 
@@ -23,7 +23,7 @@ Em `src/lib/simulador.ts`, testado em `src/test/simulador.test.ts`. Reproduz as 
 
 ## Arquivo de entrada (`dados_simulador.csv`)
 
-Separador `;`, decimal com vírgula, UTF-8 com BOM, uma linha por membro e competência. Colunas: competencia, matricula, nome, situacao, faz_jus_gecjao, subsidio, ats, outras_rem, gaju, pvtac_paga, gecjao_paga, verbas_ind, teto, pago_outro_orgao, aliq_pvtac, aliq_gecjao, ind_licenca_premio, ind_ferias, ind_terco_ferias, ind_abono_permanencia, ind_auxilio_saude, ind_primeira_infancia, ind_redutor_teto, ind_estornos_devolucoes e, opcional, ref_dif_nao (valor oficial para conferência). Os tipos de indenização precisam somar verbas_ind.
+Separador `;`, decimal com vírgula, UTF-8 com BOM, uma linha por membro e competência. Colunas: competencia, matricula, nome, situacao, faz_jus_gecjao, subsidio, ats, outras_rem, gaju, pvtac_paga, gecjao_paga, verbas_ind, teto, pago_outro_orgao, aliq_pvtac, aliq_gecjao, ind_licenca_premio, ind_ferias, ind_terco_ferias, ind_abono_permanencia, ind_auxilio_saude, ind_primeira_infancia, ind_redutor_teto, ind_estornos_devolucoes e, opcional, ref_dif_nao (valor da planilha-modelo, sem limites, para conferência). Os tipos de indenização precisam somar verbas_ind.
 
 This project was built with [Lovable](https://lovable.dev).
 

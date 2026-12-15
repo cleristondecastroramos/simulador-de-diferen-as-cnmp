@@ -83,7 +83,7 @@ export function Relatorio(p: Props) {
         />
         <div className="mb-3 h-1 bg-primary" />
         <p className="text-[10px] font-semibold uppercase tracking-widest text-primary">
-          Simulação – não é o cálculo oficial
+          Análise de cenário – simulação
         </p>
         <h1 className="mt-1 text-lg font-bold">
           Diferença de PVTAC e GECJAO – Ofício-Circular CNMP nº 57/2026
@@ -126,8 +126,8 @@ export function Relatorio(p: Props) {
       {p.conf && (
         <p className="mt-2">
           {p.conf.ok
-            ? `Conferência: o cálculo reproduz a planilha oficial nas ${p.conf.n} linhas (cenário "Não", sem limite de 35%).`
-            : `ATENÇÃO: o cálculo diverge da planilha oficial (diferença máxima de ${brl(p.conf.dif)}).`}
+            ? `Conferência do cálculo: reproduz a planilha-modelo nas ${p.conf.n} linhas (comparação feita sem limite de folga e sem limite de 35%).`
+            : `ATENÇÃO: o cálculo diverge da planilha-modelo (diferença máxima de ${brl(p.conf.dif)}).`}
         </p>
       )}
 
@@ -275,7 +275,7 @@ export function Relatorio(p: Props) {
 
       <footer className="mt-6 border-t border-gray-400 pt-2 text-[10px]">
         Documento com dados pessoais e funcionais: uso interno. Simulação gerada pelo Simulador
-        Ofício CNMP 57/2026; os valores oficiais estão no relatório de conferência do levantamento.
+        Ofício CNMP 57/2026 para análise de cenários.
       </footer>
     </article>
   );

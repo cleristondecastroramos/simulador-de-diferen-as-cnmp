@@ -24,6 +24,7 @@ import {
   ResumoLimite35,
   AjudaIndenizacao,
   AjudaListaIndenizacoes,
+  AjudaTeto,
   type OcorrenciaMes,
 } from "../components/ajuda-cenario";
 
@@ -116,7 +117,7 @@ function Index() {
     [linhas],
   );
   const totGecjao = linhas.reduce((s, r) => s + r.L, 0);
-  // conferência com a planilha oficial: cenário "Não", sem 35%, teto do arquivo
+  // conferência com a planilha-modelo: sem limite de folga, sem 35%, teto do arquivo
   const conf = useMemo(() => {
     const comRef = linhas.filter((r) => r.ref !== null);
     if (!comRef.length) return null;
@@ -344,8 +345,8 @@ function Index() {
           {conf && (
             <p className={`mt-3 text-sm ${conf.ok ? "text-emerald-700" : "text-destructive"}`}>
               {conf.ok
-                ? `✓ Cálculo conferido com a planilha oficial nas ${conf.n} linhas (cenário "Não", sem limite de 35%).`
-                : `✗ O cálculo diverge da planilha oficial (diferença máxima de ${brl(conf.dif)}). Não use os valores sem verificar.`}
+                ? `✓ Cálculo conferido com a planilha-modelo nas ${conf.n} linhas (comparação feita sem limite de folga e sem limite de 35%).`
+                : `✗ O cálculo diverge da planilha-modelo (diferença máxima de ${brl(conf.dif)}). Não use os valores sem verificar.`}
             </p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
@@ -395,9 +396,15 @@ function Index() {
               </select>
               <ResumoLimite35 limite={limite} teto={teto} />
             </div>
-            <label className="space-y-1 text-sm">
-              <span className="block font-medium">Teto (R$)</span>
+            <div className="space-y-1 text-sm">
+              <div className="flex items-center gap-1">
+                <label htmlFor="cen-teto" className="font-medium">
+                  Teto (R$)
+                </label>
+                <AjudaTeto teto={teto} tetoArquivo={linhas[0]?.N ?? null} />
+              </div>
               <input
+                id="cen-teto"
                 className={sel + " w-full"}
                 value={tetoTxt}
                 onChange={(e) => setTetoTxt(e.target.value)}
@@ -406,7 +413,7 @@ function Index() {
               <span className="block text-xs text-muted-foreground">
                 Recalcula as bases, a folga e o limite de 35% sobre o teto.
               </span>
-            </label>
+            </div>
           </div>
           <fieldset className="mt-5 rounded-md border p-4">
             <legend className="flex items-center gap-1 px-1 text-sm font-medium">
