@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,8 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Calculation logic lives in src/lib/simulador.ts (pure, tested in src/test/simulador.test.ts); UI in src/routes/index.tsx. Why: keep rules testable.
+
+- Calculation logic lives in src/lib/simulador.ts (pure, tested in src/test/simulador.test.ts); UI in src/routes/index.tsx and src/components/. Why: keep rules testable.
 - No backend: CSV is parsed and kept in browser memory only. Why: data must not leave the browser.
+- Never commit member data (the CSVs, real names or matrículas); tests and docs use fictitious data only. Why: personal and functional data.
+- Keep wording neutral: the app is for scenario analysis, so no text presents a parameter as already decided.
+- When behaviour changes, update the docs in docs/ (guia-de-uso, calculo, arquivos, desenvolvimento) and the README.

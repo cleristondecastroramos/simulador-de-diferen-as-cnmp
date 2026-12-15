@@ -1,51 +1,100 @@
-# Simulador de Diferenças CNMP
+# Simulador de Diferenças – Ofício-Circular CNMP nº 57/2026
 
-Simulador da diferença de PVTAC e GECJAO (Ofício-Circular CNMP nº 57/2026), competências de maio a setembro de 2026. Roda só no navegador: sem login, sem banco de dados e sem envio dos dados a servidores.
+Ferramenta de **análise de cenários** para a diferença de **PVTAC** (Parcela de Valorização por Tempo de Atuação na Carreira) e **GECJAO** (Gratificação por Exercício Cumulativo de Jurisdição, Acervo e Ofícios) dos membros do Ministério Público do Estado do Piauí (MPPI), nas competências de **maio a setembro de 2026**, segundo o Ofício-Circular CNMP nº 57/2026.
 
-## Uso
+O simulador reproduz o cálculo da planilha-modelo e permite comparar o efeito de cada parâmetro: a limitação à folga do teto, o limite de 35% para indenizações, o valor do teto e as indenizações que entram nesse limite. Para cada membro, ele mostra o contracheque, o comparativo entre o valor pago e o valor devido e a memória de cálculo mês a mês. Também gera o relatório para impressão e o arquivo de lançamentos para a folha.
 
-1. Gere os arquivos `dados_simulador.csv` e `contracheques_simulador.csv` com o script do levantamento (`python scripts/calculo_oficio57.py`, fora deste repositório).
-2. Carregue os arquivos na tela (podem ser escolhidos juntos; o de contracheques é opcional e alimenta o detalhamento por membro). O app confere o cálculo com o valor da planilha-modelo em cada linha e mostra o resultado da conferência.
-3. Escolha o cenário: limite pela folga do teto (Sim/Não), limite de 35% para indenizações (sem limite, 35% do subsídio ou 35% do teto), valor do teto e quais indenizações contam no limite de 35%.
-4. Exporte os lançamentos do cenário escolhido, no layout da folha.
+> O sistema serve para **analisar cenários e apoiar decisões**. Nenhum parâmetro vem pré-definido como decisão tomada: os valores iniciais são só um ponto de partida para a simulação.
 
-**Nunca grave o CSV com dados de membros neste repositório.** Os testes usam apenas dados fictícios.
+---
 
-## Cálculo
+## Privacidade e segurança dos dados
 
-Em `src/lib/simulador.ts`, testado em `src/test/simulador.test.ts`. Reproduz as colunas R a Y da planilha-modelo:
+- **Tudo roda no navegador.** O app não tem login, banco de dados nem servidor de aplicação. Os arquivos CSV são lidos e mantidos apenas na memória da aba aberta. Ao fechar ou recarregar a página, os dados somem.
+- **Nenhum dado é enviado pela rede.** O processamento é local e o servidor que hospeda o app só entrega a página.
+- **Os dados de membros nunca entram neste repositório.** Os arquivos `dados_simulador.csv` e `contracheques_simulador.csv` são gerados e guardados fora daqui, na pasta do levantamento. Os testes automatizados usam apenas dados fictícios.
 
-- R = MIN(G + H + I; teto); S = P × R (P × G para aposentado sem paridade e pensionista); T = MIN(G + H + I + S; teto)
-- U = Q × T, se faz jus à GECJAO e é ativo ou cedido; V = S − K; W = U − L
-- X (folga) = MAX(0; teto − (G + H + I + J + K + L + O))
-- diferença = MAX(0; V + W), limitada a X (se a folga se aplica) e a MAX(0; 35% × base − indenizações marcadas) (se o limite de 35% se aplica)
-- lançamento = diferença arredondada ao centavo, meio centavo para cima
+---
 
-## Arquivo de entrada (`dados_simulador.csv`)
+## Começo rápido
 
-Separador `;`, decimal com vírgula, UTF-8 com BOM, uma linha por membro e competência. Colunas: competencia, matricula, nome, situacao, faz_jus_gecjao, subsidio, ats, outras_rem, gaju, pvtac_paga, gecjao_paga, verbas_ind, teto, pago_outro_orgao, aliq_pvtac, aliq_gecjao, ind_licenca_premio, ind_ferias, ind_terco_ferias, ind_abono_permanencia, ind_auxilio_saude, ind_primeira_infancia, ind_redutor_teto, ind_estornos_devolucoes e, opcional, ref_dif_nao (valor da planilha-modelo, sem limites, para conferência). Os tipos de indenização precisam somar verbas_ind.
+1. **Gere os arquivos de entrada** com o script do levantamento. O script fica fora deste repositório, na pasta do levantamento:
+   ```powershell
+   python scripts/calculo_oficio57.py
+   ```
+   Ele produz:
+   - `dados_simulador.csv`, obrigatório: uma linha por membro e competência, com os valores que entram no cálculo;
+   - `contracheques_simulador.csv`, opcional: todas as rubricas dos contracheques, usadas no detalhamento por membro.
+2. **Abra o simulador** e clique em **"Carregar arquivos CSV"**. Os dois arquivos podem ser escolhidos juntos.
+3. Confira a mensagem de **conferência**: ela diz se o cálculo do app reproduz a planilha-modelo em todas as linhas.
+4. **Escolha o cenário** na seção 2 e analise os resultados, a comparação entre os 6 cenários e o detalhamento de cada membro.
+5. **Imprima o relatório** ou **exporte os lançamentos** do cenário escolhido.
 
-## Arquivo de contracheques (`contracheques_simulador.csv`, opcional)
+O passo a passo completo de cada tela está no [Guia de uso](docs/guia-de-uso.md).
 
-Mesmo formato. Uma linha por rubrica de cada membro e competência: competencia, matricula, codigo, descricao, qtde, proventos, descontos, classificacao (coluna do modelo em que o valor entra), categoria_ind e competencia_considerada (difere da competência de pagamento nos retroativos de PVTAC). Campos com `;` vêm entre aspas. Alimenta o detalhamento por membro: contracheque do mês, comparativo pago × devido e memória de cálculo.
+---
 
-This project was built with [Lovable](https://lovable.dev).
+## O que o sistema faz
 
-## Build with Lovable
+| Recurso                    | Onde                          | Para quê                                                                                                                                  |
+| -------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Importação e conferência   | Seção 1                       | Lê os CSVs, valida o formato e compara o cálculo com a planilha-modelo, linha a linha                                                     |
+| Parâmetros do cenário      | Seção 2                       | Folga do teto, limite de 35%, valor do teto e indenizações que contam no limite, cada um com uma explicação (ícone ⓘ)                     |
+| Resultado                  | Cartões                       | Total a pagar, total sem arredondamento, membros com diferença e número de lançamentos                                                    |
+| Por competência            | Tabela e gráfico              | Membros, lançamentos, meses limitados e total de cada mês                                                                                 |
+| Comparativo dos 6 cenários | Cartões                       | O total de cada combinação de folga (Sim/Não) e limite de 35% (sem limite, do subsídio, do teto); clicar em um cartão aplica o cenário    |
+| Por membro                 | Tabela                        | Busca por nome ou matrícula e ordenação por total, nome ou matrícula                                                                      |
+| Detalhamento do membro     | Janela "Detalhar"             | Comparativo pago × devido, contracheque completo e memória de cálculo de cada mês                                                         |
+| Relatório para impressão   | Botão no topo da tabela       | Relatório A4 com o cenário, os resultados, o gráfico, o comparativo e os valores por membro; opcionalmente, o detalhamento de cada membro |
+| Relatório do membro        | Botão "Imprimir detalhamento" | Relatório A4 de um único membro, com gráfico, contracheques e memória de cálculo                                                          |
+| Exportação                 | "Exportar lançamentos (CSV)"  | Arquivo de lançamentos no layout da folha, rubrica "Ofício CNMP 57/2026"                                                                  |
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c8438b7f-3e48-45ca-a7e7-70a7ff3ee38a).
+---
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Documentação
 
-## Development
+| Documento                                       | Conteúdo                                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Guia de uso](docs/guia-de-uso.md)              | Cada tela e botão, o que cada parâmetro faz e como ler os resultados, o detalhamento e os relatórios           |
+| [Regras de cálculo](docs/calculo.md)            | Fórmulas das colunas R a Y da planilha-modelo, limites, arredondamento, conferência e exemplos numéricos       |
+| [Arquivos de entrada e saída](docs/arquivos.md) | Formato e colunas do `dados_simulador.csv`, do `contracheques_simulador.csv` e do CSV de lançamentos exportado |
+| [Desenvolvimento](docs/desenvolvimento.md)      | Tecnologias, estrutura do código, comandos, testes, regras do projeto e integração com o Lovable               |
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+---
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+## Desenvolvimento em resumo
+
+Requer Node.js 22 (ou 20.19 e mais recentes), exigência do Vite 8. O repositório também traz `bun.lock`, de quem usar o Bun.
+
+```powershell
+npm install
+```
+
+```powershell
 npm run dev
 ```
+
+Outros comandos:
+
+```powershell
+npm test
+```
+
+```powershell
+npm run lint
+```
+
+```powershell
+npm run build
+```
+
+- **Lógica de cálculo:** fica em [`src/lib/simulador.ts`](src/lib/simulador.ts), com funções puras, testadas em [`src/test/simulador.test.ts`](src/test/simulador.test.ts).
+- **Tela:** fica em [`src/routes/index.tsx`](src/routes/index.tsx), com os componentes em [`src/components/`](src/components).
+
+Os detalhes estão em [docs/desenvolvimento.md](docs/desenvolvimento.md).
+
+## Lovable
+
+O projeto foi criado e continua conectado ao [Lovable](https://lovable.dev/projects/c8438b7f-3e48-45ca-a7e7-70a7ff3ee38a). O que é enviado (push) para a branch `main` no GitHub aparece no editor do Lovable, e o que é alterado no Lovable vira commit nesta branch.
+
+**Não reescreva o histórico já publicado**: nada de force push nem de rebase, amend ou squash de commits já enviados.
