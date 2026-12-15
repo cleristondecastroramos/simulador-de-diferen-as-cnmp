@@ -22,6 +22,9 @@ import {
   AjudaLimite35,
   ResumoFolga,
   ResumoLimite35,
+  AjudaIndenizacao,
+  AjudaListaIndenizacoes,
+  type OcorrenciaMes,
 } from "../components/ajuda-cenario";
 
 export const Route = createFileRoute("/")({
@@ -91,6 +94,7 @@ function Index() {
   const [categorias, setCategorias] = useState<Record<CatKey, boolean>>(todasCategorias());
 
   const teto = parseNum(tetoTxt);
+  const semLimite = limite === "nenhum";
   const cen: Cenario = { folga, limite, teto, contaGecjao, categorias };
 
   const calc = useMemo(
@@ -131,6 +135,19 @@ function Index() {
       [...new Set(linhas.map((l) => l.competencia))].sort((a, b) => ordemComp(a) - ordemComp(b)),
     [linhas],
   );
+
+  // por competência: quantos membros receberam cada indenização e quanto
+  const ocorrencias = useMemo(() => {
+    const porMes = (valor: (r: Linha) => number): OcorrenciaMes[] =>
+      comps.map((c) => {
+        const xs = linhas.filter((r) => r.competencia === c && Math.abs(valor(r)) > 0.005);
+        return { c, n: xs.length, total: xs.reduce((s, r) => s + valor(r), 0) };
+      });
+    return {
+      gecjao: porMes((r) => r.L),
+      ...Object.fromEntries(CATEGORIAS.map((k) => [k.key, porMes((r) => r.ind[k.key])])),
+    } as Record<string, OcorrenciaMes[]>;
+  }, [linhas, comps]);
 
   const total = calc.reduce((s, x) => s + x.v, 0);
   const lanc = calc.filter((x) => x.v > 0);
@@ -391,46 +408,63 @@ function Index() {
               </span>
             </label>
           </div>
-          <fieldset
-            className={`mt-5 rounded-md border p-4 ${limite === "nenhum" ? "opacity-50" : ""}`}
-            disabled={limite === "nenhum"}
-          >
-            <legend className="px-1 text-sm font-medium">
+          <fieldset className="mt-5 rounded-md border p-4">
+            <legend className="flex items-center gap-1 px-1 text-sm font-medium">
               Indenizações que contam no limite de 35%
               {limite === "nenhum" ? " (escolha um limite para usar)" : ""}
+              <AjudaListaIndenizacoes />
             </legend>
             <p className="mb-3 text-xs text-muted-foreground">
               Espaço = 35% × {limite === "teto" ? "teto" : "subsídio"} − indenizações marcadas pagas
               no mês. Entre parênteses, o total pago no período.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="accent-primary"
-                  checked={contaGecjao}
-                  onChange={(e) => setContaGecjao(e.target.checked)}
-                />
-                GECJAO paga no mês{" "}
-                <span className="text-xs text-muted-foreground">({brl(totGecjao)})</span>
-              </label>
-              {CATEGORIAS.map((c) => (
-                <label key={c.key} className="flex items-center gap-2 text-sm">
+              <div className="flex items-center gap-1 text-sm">
+                <label className={`flex items-center gap-2 ${semLimite ? "opacity-50" : ""}`}>
                   <input
                     type="checkbox"
                     className="accent-primary"
-                    checked={categorias[c.key]}
-                    onChange={(e) => setCategorias({ ...categorias, [c.key]: e.target.checked })}
+                    disabled={semLimite}
+                    checked={contaGecjao}
+                    onChange={(e) => setContaGecjao(e.target.checked)}
                   />
-                  {c.label}{" "}
-                  <span className="text-xs text-muted-foreground">({brl(totCat[c.key] ?? 0)})</span>
+                  GECJAO paga no mês{" "}
+                  <span className="text-xs text-muted-foreground">({brl(totGecjao)})</span>
                 </label>
+                <AjudaIndenizacao
+                  chave="gecjao"
+                  titulo="GECJAO paga no mês"
+                  porMes={ocorrencias["gecjao"] ?? []}
+                />
+              </div>
+              {CATEGORIAS.map((c) => (
+                <div key={c.key} className="flex items-center gap-1 text-sm">
+                  <label className={`flex items-center gap-2 ${semLimite ? "opacity-50" : ""}`}>
+                    <input
+                      type="checkbox"
+                      className="accent-primary"
+                      disabled={semLimite}
+                      checked={categorias[c.key]}
+                      onChange={(e) => setCategorias({ ...categorias, [c.key]: e.target.checked })}
+                    />
+                    {c.label}{" "}
+                    <span className="text-xs text-muted-foreground">
+                      ({brl(totCat[c.key] ?? 0)})
+                    </span>
+                  </label>
+                  <AjudaIndenizacao
+                    chave={c.key}
+                    titulo={c.label}
+                    porMes={ocorrencias[c.key] ?? []}
+                  />
+                </div>
               ))}
             </div>
             <div className="mt-3 flex gap-3 text-xs">
               <button
                 type="button"
-                className="text-primary underline"
+                disabled={semLimite}
+                className="text-primary underline disabled:opacity-50"
                 onClick={() => {
                   setContaGecjao(true);
                   setCategorias(todasCategorias(true));
@@ -440,7 +474,8 @@ function Index() {
               </button>
               <button
                 type="button"
-                className="text-primary underline"
+                disabled={semLimite}
+                className="text-primary underline disabled:opacity-50"
                 onClick={() => {
                   setContaGecjao(false);
                   setCategorias(todasCategorias(false));

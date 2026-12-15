@@ -130,3 +130,162 @@ export function ResumoLimite35({ limite, teto }: { limite: Limite35; teto: numbe
     </span>
   );
 }
+
+/** Explicação de cada indenização que pode contar no limite de 35%. */
+const TEXTO_IND: Record<string, { codigos: string; texto: React.ReactNode }> = {
+  gecjao: {
+    codigos: "09700, 09701, 09706, 09707 (ofícios) e 09800, 09801, 09802, 09806 (funções)",
+    texto: (
+      <>
+        Gratificação por exercício cumulativo de ofícios e de funções da administração superior, com
+        as diferenças, estornos e devoluções do mês. Segundo a orientação recebida, a GECJAO é
+        indenizatória e por isso entra na conta proposta para o limite. É paga todo mês a quem
+        acumula ofício ou exerce função.
+      </>
+    ),
+  },
+  ind_licenca_premio: {
+    codigos: "02300",
+    texto: (
+      <>
+        Conversão em dinheiro da licença-prêmio não usufruída. É eventual e costuma ter valor alto:
+        quando é paga a muitos membros no mesmo mês, sozinha pode esgotar o espaço dos 35% naquele
+        mês.
+      </>
+    ),
+  },
+  ind_ferias: {
+    codigos: "05700 e 05707 (estorno)",
+    texto: (
+      <>
+        Indenização de férias não usufruídas, líquida dos estornos. Também é eventual e de valor
+        alto; nos meses em que é paga, tende a zerar o espaço dos 35%.
+      </>
+    ),
+  },
+  ind_terco_ferias: {
+    codigos: "05000",
+    texto: (
+      <>
+        Adicional de 1/3 pago quando o membro tira férias. Neste levantamento foi classificado como
+        verba indenizatória, fora da base de cálculo da PVTAC e da GECJAO.
+      </>
+    ),
+  },
+  ind_abono_permanencia: {
+    codigos: "05200, 05201 (diferença) e 05206 (meses anteriores)",
+    texto: (
+      <>
+        Pago a quem já cumpre os requisitos para se aposentar e continua em atividade; equivale à
+        contribuição previdenciária. É mensal para quem recebe e foi classificado como verba
+        indenizatória neste levantamento.
+      </>
+    ),
+  },
+  ind_auxilio_saude: {
+    codigos: "08800, 08801 (diferença) e 08806 (meses anteriores)",
+    texto: <>Auxílio-saúde. Verba mensal e recorrente, paga à maior parte dos membros.</>,
+  },
+  ind_primeira_infancia: {
+    codigos: "10000",
+    texto: (
+      <>
+        Gratificação de primeira infância, paga só em maio e junho de 2026 e depois derrubada. Fica
+        fora de qualquer base de cálculo, mas foi efetivamente paga nesses meses.
+      </>
+    ),
+  },
+  ind_redutor_teto: {
+    codigos: "10100, 10101, 10106 (descontos) e 10102, 10108 (devoluções e estornos)",
+    texto: (
+      <>
+        Redutor aplicado pela folha quando as verbas indenizatórias passam do limite. O valor é
+        quase sempre <b>negativo</b>: se marcado, abate das indenizações e <b>aumenta</b> o espaço;
+        se desmarcado, as indenizações consideradas ficam maiores e o espaço <b>diminui</b>.
+      </>
+    ),
+  },
+  ind_estornos_devolucoes: {
+    codigos: "01007, 04502, 04507 e 07102",
+    texto: (
+      <>
+        Estornos e devoluções de indenizações (cumulação, função e diárias). São valores{" "}
+        <b>negativos</b>: se marcados, reduzem as indenizações consideradas e aumentam o espaço.
+      </>
+    ),
+  },
+};
+
+export type OcorrenciaMes = { c: string; n: number; total: number };
+
+export function AjudaIndenizacao({
+  chave,
+  titulo,
+  porMes,
+}: {
+  chave: string;
+  titulo: string;
+  porMes: OcorrenciaMes[];
+}) {
+  const t = TEXTO_IND[chave];
+  if (!t) return null;
+  const comValor = porMes.filter((m) => m.n > 0);
+  return (
+    <Ajuda titulo={titulo}>
+      <p>{t.texto}</p>
+      <p className="mt-2 text-xs text-muted-foreground">Rubricas: {t.codigos}.</p>
+      <p className="mt-2">
+        <b>Marcado:</b> o valor pago no mês é descontado do espaço de 35%. <b>Desmarcado:</b> não
+        entra na conta.
+      </p>
+      {porMes.length > 0 && (
+        <div className="mt-2">
+          <p className="font-semibold">No arquivo carregado:</p>
+          {comValor.length === 0 ? (
+            <p>não há valores em nenhuma competência.</p>
+          ) : (
+            <table className="mt-1 w-full text-xs">
+              <thead>
+                <tr className="text-muted-foreground">
+                  <th className="text-left font-normal">Competência</th>
+                  <th className="text-right font-normal">Membros</th>
+                  <th className="text-right font-normal">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {porMes.map((m) => (
+                  <tr key={m.c}>
+                    <td>{m.c}</td>
+                    <td className="text-right tabular-nums">{m.n}</td>
+                    <td className="text-right tabular-nums">{brl(m.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+    </Ajuda>
+  );
+}
+
+export function AjudaListaIndenizacoes() {
+  return (
+    <Ajuda titulo="Indenizações que contam no limite de 35%">
+      <p>
+        O limite de 35% considera as indenizações <b>já pagas no mês</b>. Esta lista define quais
+        delas entram nessa conta: quanto mais itens marcados, menor o espaço que sobra para a
+        diferença.
+      </p>
+      <p className="mt-2">
+        Todos marcados reproduz a proposta do relatório de conferência (GECJAO paga + todas as
+        verbas indenizatórias). Cabe à chefia decidir quais devem contar, por exemplo, se as
+        indenizações eventuais de férias e de licença-prêmio entram.
+      </p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Entre parênteses, ao lado de cada item, está o total pago de maio a setembro. Os itens só
+        têm efeito quando um limite de 35% está selecionado.
+      </p>
+    </Ajuda>
+  );
+}
