@@ -17,6 +17,12 @@ import {
   type CatKey,
 } from "../lib/simulador";
 import { Relatorio } from "../components/relatorio";
+import {
+  AjudaFolga,
+  AjudaLimite35,
+  ResumoFolga,
+  ResumoLimite35,
+} from "../components/ajuda-cenario";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -333,9 +339,15 @@ function Index() {
 
         <Section title="2. Cenário">
           <div className="grid gap-4 sm:grid-cols-3">
-            <label className="space-y-1 text-sm">
-              <span className="block font-medium">Diferença limitada à folga do teto?</span>
+            <div className="space-y-1 text-sm">
+              <div className="flex items-center gap-1">
+                <label htmlFor="cen-folga" className="font-medium">
+                  Diferença limitada à folga do teto?
+                </label>
+                <AjudaFolga folga={folga} teto={teto} />
+              </div>
               <select
+                id="cen-folga"
                 className={sel + " w-full"}
                 value={folga ? "s" : "n"}
                 onChange={(e) => setFolga(e.target.value === "s")}
@@ -343,10 +355,17 @@ function Index() {
                 <option value="n">Não</option>
                 <option value="s">Sim</option>
               </select>
-            </label>
-            <label className="space-y-1 text-sm">
-              <span className="block font-medium">Limite de 35% para indenizações</span>
+              <ResumoFolga folga={folga} />
+            </div>
+            <div className="space-y-1 text-sm">
+              <div className="flex items-center gap-1">
+                <label htmlFor="cen-limite" className="font-medium">
+                  Limite de 35% para indenizações
+                </label>
+                <AjudaLimite35 limite={limite} teto={teto} />
+              </div>
               <select
+                id="cen-limite"
                 className={sel + " w-full"}
                 value={limite}
                 onChange={(e) => setLimite(e.target.value as Limite35)}
@@ -357,7 +376,8 @@ function Index() {
                   </option>
                 ))}
               </select>
-            </label>
+              <ResumoLimite35 limite={limite} teto={teto} />
+            </div>
             <label className="space-y-1 text-sm">
               <span className="block font-medium">Teto (R$)</span>
               <input
