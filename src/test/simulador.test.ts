@@ -44,22 +44,23 @@ const base: Cenario = {
 };
 
 describe("modelo (colunas R a Y)", () => {
-  // R = 11000; S = 0,15 × 11000 = 1650; T = 12650; U = 0,2 × 12650 = 2530; V = 150; W = 530
+  // R = 11000; S = 0,15 × 11000 = 1650; T = R = 11000; U = 0,2 × 11000 = 2200; V = 150; W = 200
   it("sem limites: V + W", () => {
     const x = calcular(r, base);
     expect(x.V).toBeCloseTo(150, 9);
-    expect(x.W).toBeCloseTo(530, 9);
-    expect(x.valor).toBe(680);
+    expect(x.W).toBeCloseTo(200, 9);
+    expect(x.T).toBeCloseTo(x.R, 9);
+    expect(x.valor).toBe(350);
     expect(x.limitadoPor).toBeNull();
   });
   it("teto menor limita a base da GECJAO", () => {
-    // T = min(12650; 12000) = 12000 → U = 2400 → W = 400
-    expect(calcular(r, { ...base, teto: 12000 }).valor).toBe(550);
+    // R = T = min(11000; 10500) = 10500 → S = 1575, V = 75; U = 2100, W = 100
+    expect(calcular(r, { ...base, teto: 10500 }).valor).toBe(175);
   });
   it("limita à folga do teto", () => {
-    // X = 15000 − (10000 + 1000 + 1500 + 2000) = 500
-    const x = calcular(r, { ...base, teto: 15000, folga: true });
-    expect(x.valor).toBe(500);
+    // X = 14800 − (10000 + 1000 + 1500 + 2000) = 300 < 350
+    const x = calcular(r, { ...base, teto: 14800, folga: true });
+    expect(x.valor).toBe(300);
     expect(x.limitadoPor).toBe("folga");
   });
   it("sem direito à GECJAO, a diferença negativa vira zero", () => {
@@ -83,17 +84,17 @@ describe("limite de 35%", () => {
       limite: "subsidio" as const,
       categorias: { ...todasCategorias(), ind_licenca_premio: false },
     };
-    expect(calcular(r, c).valor).toBe(680);
+    expect(calcular(r, c).valor).toBe(350);
   });
   it("limite parcial: espaço = 3500 − (2000 + 1200) = 300", () => {
     const r2 = { ...r, M: 1200, ind: { ...r.ind, ind_licenca_premio: 0, ind_auxilio_saude: 1200 } };
     expect(calcular(r2, { ...base, limite: "subsidio" }).valor).toBe(300);
   });
   it("sem contar a GECJAO: espaço = 3500 − 1500 = 2000", () => {
-    expect(calcular(r, { ...base, limite: "subsidio", contaGecjao: false }).valor).toBe(680);
+    expect(calcular(r, { ...base, limite: "subsidio", contaGecjao: false }).valor).toBe(350);
   });
   it("35% do teto: espaço = 16228,17 − 3500", () => {
-    expect(calcular(r, { ...base, limite: "teto" }).valor).toBe(680);
+    expect(calcular(r, { ...base, limite: "teto" }).valor).toBe(350);
     expect(
       calcular(
         { ...r, M: 14000, ind: { ...r.ind, ind_licenca_premio: 13500 } },
@@ -118,14 +119,14 @@ describe("arquivo", () => {
     CATEGORIAS.map((c) => c.key).join(";") +
     ";ref_dif_nao";
   const lin =
-    "mai/2026;1;Fulano;Ativo;Sim;10000,00;1000,00;0,00;0,00;1500,00;2000,00;1500,00;46366,19;0,00;0,1500000000;0,2000000000;1000,00;0,00;0,00;0,00;500,00;0,00;0,00;0,00;680,000000";
+    "mai/2026;1;Fulano;Ativo;Sim;10000,00;1000,00;0,00;0,00;1500,00;2000,00;1500,00;46366,19;0,00;0,1500000000;0,2000000000;1000,00;0,00;0,00;0,00;500,00;0,00;0,00;0,00;350,000000";
   it("lê o dados_simulador.csv", () => {
     const [x] = parseCSV("﻿" + cab + "\r\n" + lin + "\r\n");
     expect(x!.G).toBe(10000);
     expect(x!.P).toBe(0.15);
     expect(x!.ind.ind_licenca_premio).toBe(1000);
-    expect(x!.ref).toBe(680);
-    expect(calcular(x!, base).valor).toBe(680);
+    expect(x!.ref).toBe(350);
+    expect(calcular(x!, base).valor).toBe(350);
   });
   it("recusa arquivo no formato antigo", () => {
     expect(() => parseCSV("competencia;matricula;nome\nmai/2026;1;X")).toThrow(/Colunas ausentes/);
@@ -184,8 +185,8 @@ describe("contracheques", () => {
   it("o cálculo expõe as parcelas devidas", () => {
     const x = calcular(r, base);
     expect(x.S).toBeCloseTo(1650, 9);
-    expect(x.U).toBeCloseTo(2530, 9);
+    expect(x.U).toBeCloseTo(2200, 9);
     expect(x.R).toBe(11000);
-    expect(x.T).toBe(12650);
+    expect(x.T).toBe(11000);
   });
 });

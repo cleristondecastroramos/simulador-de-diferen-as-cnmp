@@ -38,7 +38,7 @@ Na tabela, _teto_ é o valor do campo **Teto (R$)** do cenário. Ao carregar o a
 | ------ | ------------------- | ------------------------------------------------------------------------------------ |
 | **R**  | Base da PVTAC       | `MIN(G + H + I ; teto)`                                                              |
 | **S**  | PVTAC devida        | `P × R`. Para **Aposentado sem paridade** e **Pensionista**: `P × G` (só o subsídio) |
-| **T**  | Base da GECJAO      | `MIN(G + H + I + S ; teto)`                                                          |
+| **T**  | Base da GECJAO      | `R` (idêntica à base da PVTAC; a PVTAC é indenizatória e não entra)                  |
 | **U**  | GECJAO devida       | `Q × T` se o membro faz jus à GECJAO **e** está Ativo ou Cedido; senão `0`           |
 | **V**  | Diferença de PVTAC  | `S − K` (devida − paga; pode ser negativa)                                           |
 | **W**  | Diferença de GECJAO | `U − L` (devida − paga; pode ser negativa)                                           |
@@ -162,22 +162,22 @@ Cálculo:
 | ---------------- | -------------------------------------------- | ------------ |
 | R base da PVTAC  | MIN(30.000 + 0 + 1.000 ; 46.366,19)          | 31.000,00    |
 | S PVTAC devida   | 10% × 31.000                                 | 3.100,00     |
-| T base da GECJAO | MIN(31.000 + 3.100 ; 46.366,19)              | 34.100,00    |
-| U GECJAO devida  | 20% × 34.100                                 | 6.820,00     |
+| T base da GECJAO | = R                                          | 31.000,00    |
+| U GECJAO devida  | 20% × 31.000                                 | 6.200,00     |
 | V dif. PVTAC     | 3.100 − 3.000                                | 100,00       |
-| W dif. GECJAO    | 6.820 − 5.000                                | 1.820,00     |
-| Diferença bruta  | MAX(0 ; 100 + 1.820)                         | **1.920,00** |
+| W dif. GECJAO    | 6.200 − 5.000                                | 1.200,00     |
+| Diferença bruta  | MAX(0 ; 100 + 1.200)                         | **1.300,00** |
 | X folga          | 46.366,19 − (30.000 + 1.000 + 3.000 + 5.000) | 7.366,19     |
 
 Resultado em alguns cenários:
 
 | Cenário                                          | Conta                                     | A pagar                         |
 | ------------------------------------------------ | ----------------------------------------- | ------------------------------- |
-| Folga Não, sem limite                            | diferença bruta                           | 1.920,00                        |
-| Folga Sim                                        | MIN(1.920 ; 7.366,19)                     | 1.920,00 (a folga não limita)   |
-| 35% do subsídio, GECJAO e auxílio-saúde contam   | espaço = 10.500 − (5.000 + 2.000) = 3.500 | 1.920,00 (não limita)           |
-| Idem, com mais 2.000,00 de licença-prêmio no mês | espaço = 10.500 − 9.000 = 1.500           | **1.500,00** (limitado a 35%)   |
-| Folga Sim, com 6.000,00 pagos em outro órgão     | X = 46.366,19 − 45.000 = 1.366,19         | **1.366,19** (limitado à folga) |
+| Folga Não, sem limite                            | diferença bruta                           | 1.300,00                        |
+| Folga Sim                                        | MIN(1.300 ; 7.366,19)                     | 1.300,00 (a folga não limita)   |
+| 35% do subsídio, GECJAO e auxílio-saúde contam   | espaço = 10.500 − (5.000 + 2.000) = 3.500 | 1.300,00 (não limita)           |
+| Idem, com mais 2.500,00 de licença-prêmio no mês | espaço = 10.500 − 9.500 = 1.000           | **1.000,00** (limitado a 35%)   |
+| Folga Sim, com 6.500,00 pagos em outro órgão     | X = 46.366,19 − 45.500 = 866,19           | **866,19** (limitado à folga)   |
 
 ---
 

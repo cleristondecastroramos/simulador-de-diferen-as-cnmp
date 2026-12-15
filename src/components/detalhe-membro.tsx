@@ -76,7 +76,6 @@ function MemoriaCalculo({
   colunas?: boolean;
 }) {
   const baseP = r.G + r.H + r.I;
-  const baseG = r.G + r.H + r.I + x.S;
   const indCont = [
     ...(cen.contaGecjao ? [{ k: "GECJAO paga", v: r.L }] : []),
     ...CATEGORIAS.filter((c) => cen.categorias[c.key] && Math.abs(r.ind[c.key]) > 0.005).map(
@@ -109,14 +108,11 @@ function MemoriaCalculo({
         <Linha2 rotulo="Diferença de PVTAC" valor={brl(x.V)} forte />
       </Passo>
       <Passo n={3} titulo="Base da GECJAO">
-        <Linha2 rotulo="Subsídio + ATS + outras remuneratórias" valor={brl(baseP)} />
-        <Linha2 rotulo="+ PVTAC devida" valor={brl(x.S)} />
-        <Linha2 rotulo="= Soma" valor={brl(baseG)} />
         <Linha2
-          rotulo="Base da GECJAO (limitada ao teto)"
+          rotulo="Base da GECJAO (igual à base da PVTAC)"
           valor={brl(x.T)}
           forte
-          explica={baseG > cen.teto ? `A soma passa do teto (${brl(cen.teto)}).` : undefined}
+          explica="A PVTAC é indenizatória e não entra na base da GECJAO."
         />
       </Passo>
       <Passo n={4} titulo="GECJAO: paga × devida">

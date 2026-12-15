@@ -134,7 +134,7 @@ O cálculo passo a passo, com os valores do membro:
 
 1. **Base da PVTAC:** subsídio + ATS + outras remuneratórias, limitada ao teto.
 2. **PVTAC paga × devida:** alíquota, valor pago, valor devido e diferença.
-3. **Base da GECJAO:** a base anterior + PVTAC devida, limitada ao teto.
+3. **Base da GECJAO:** igual à base da PVTAC (a PVTAC é indenizatória e não entra).
 4. **GECJAO paga × devida:** alíquota, valor pago, valor devido e diferença.
 5. **Diferença e limites do cenário:** a diferença do mês, a folga e o espaço de 35%, com a lista das indenizações que contaram, e o **valor a pagar**.
 

@@ -302,7 +302,7 @@ export function AjudaTeto({ teto, tetoArquivo }: { teto: number; tetoArquivo: nu
           <b>Base da PVTAC:</b> subsídio + ATS + outras remuneratórias, limitada ao teto.
         </li>
         <li>
-          <b>Base da GECJAO:</b> a base acima + a PVTAC devida, também limitada ao teto.
+          <b>Base da GECJAO:</b> igual à base da PVTAC (a PVTAC é indenizatória e não entra).
         </li>
         <li>
           <b>Folga:</b> teto − parcelas já pagas no mês (usada quando a diferença é limitada à

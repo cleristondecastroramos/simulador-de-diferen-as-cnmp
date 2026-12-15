@@ -238,7 +238,8 @@ export function modelo(r: Linha, teto: number) {
   const R = Math.min(G + H + I, teto);
   const S =
     r.situacao === "Aposentado sem paridade" || r.situacao === "Pensionista" ? P * G : P * R;
-  const T = Math.min(G + H + I + S, teto);
+  // Base da GECJAO = base da PVTAC: a PVTAC é indenizatória e não entra (decisão de 15/12/2026).
+  const T = R;
   const U = r.faz_jus && (r.situacao === "Ativo" || r.situacao === "Cedido") ? Q * T : 0;
   const V = S - K;
   const W = U - L;
