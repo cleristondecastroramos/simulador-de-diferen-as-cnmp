@@ -20,7 +20,11 @@ import {
   type CatKey,
 } from "../lib/simulador";
 import { Relatorio } from "../components/relatorio";
-import { DetalheMembro, type MesMembro } from "../components/detalhe-membro";
+import {
+  DetalheMembro,
+  DetalheMembroImpressao,
+  type MesMembro,
+} from "../components/detalhe-membro";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import {
   AjudaFolga,
@@ -97,6 +101,9 @@ function Index() {
   });
   const [aberto, setAberto] = useState<string | null>(null);
   const [verRelatorio, setVerRelatorio] = useState(false);
+  // relatório de um único membro (aberto pela janela de detalhe) e opção de detalhar todos no geral
+  const [relMembro, setRelMembro] = useState<string | null>(null);
+  const [incluirDetalhes, setIncluirDetalhes] = useState(false);
 
   const [contaGecjao, setContaGecjao] = useState(true);
   const [categorias, setCategorias] = useState<Record<CatKey, boolean>>(todasCategorias());
@@ -303,15 +310,47 @@ function Index() {
         meses: Object.fromEntries(Object.entries(m.meses).map(([c, mm]) => [c, mm.x.valor])),
       }))
       .sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
+    const umMembro = relMembro ? membros.find((m) => m.matricula === relMembro) : undefined;
+    const comValor = membros
+      .filter((m) => m.total > 0)
+      .sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
+    const detalheDe = (m: (typeof membros)[number], quebra: boolean) => (
+      <div key={m.matricula} className={quebra ? "mt-4 break-before-page" : "mt-2"}>
+        <DetalheMembroImpressao
+          nome={m.nome}
+          matricula={m.matricula}
+          comps={comps}
+          meses={m.meses}
+          rubricas={rubricasPorMembro?.get(m.matricula) ?? null}
+          cen={cen}
+        />
+      </div>
+    );
     return (
       <div className="min-h-screen bg-muted/40 py-6 print:bg-white print:py-0">
-        <div className="mx-auto mb-4 flex max-w-[210mm] items-center justify-between gap-2 print:hidden">
+        <div className="mx-auto mb-4 flex max-w-[210mm] flex-wrap items-center justify-between gap-2 print:hidden">
           <button
-            onClick={() => setVerRelatorio(false)}
+            onClick={() => {
+              setVerRelatorio(false);
+              if (relMembro) setAberto(relMembro);
+              setRelMembro(null);
+            }}
             className="rounded-md border bg-background px-4 py-2 text-sm"
           >
             ← Voltar ao simulador
           </button>
+          {!umMembro && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="accent-primary"
+                checked={incluirDetalhes}
+                onChange={(e) => setIncluirDetalhes(e.target.checked)}
+              />
+              Incluir o detalhamento de cada membro ({comValor.length} membros, uma ou mais páginas
+              cada; a montagem pode levar alguns segundos)
+            </label>
+          )}
           <button onClick={() => window.print()} className={btn}>
             Imprimir / salvar em PDF
           </button>
@@ -330,6 +369,15 @@ function Index() {
           porComp={porComp}
           cenarios={cenarios}
           membros={membrosRel}
+          modo={umMembro ? "membro" : "geral"}
+          detalhes={
+            umMembro
+              ? detalheDe(umMembro, false)
+              : incluirDetalhes
+                ? comValor.map((m, i) => detalheDe(m, i > 0))
+                : undefined
+          }
+          nDetalhes={comValor.length}
         />
       </div>
     );
@@ -711,6 +759,12 @@ function Index() {
                     meses={membroAberto.meses}
                     rubricas={rubricasPorMembro?.get(membroAberto.matricula) ?? null}
                     cen={cen}
+                    onImprimir={() => {
+                      setRelMembro(membroAberto.matricula);
+                      setAberto(null);
+                      setVerRelatorio(true);
+                      window.scrollTo(0, 0);
+                    }}
                   />
                 )}
               </DialogContent>

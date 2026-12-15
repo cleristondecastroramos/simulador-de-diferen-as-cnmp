@@ -43,6 +43,11 @@ type Props = {
   porComp: LinhaComp[];
   cenarios: LinhaCenario[];
   membros: LinhaMembro[];
+  /** "membro": só o cenário e o detalhamento de um membro */
+  modo?: "geral" | "membro";
+  /** detalhamento por membro (versão de impressão), já montado */
+  detalhes?: React.ReactNode;
+  nDetalhes?: number;
 };
 
 const th = "border-b-2 border-primary px-2 py-1 text-left font-semibold";
@@ -87,6 +92,7 @@ export function Relatorio(p: Props) {
         </p>
         <h1 className="mt-1 text-lg font-bold">
           Diferença de PVTAC e GECJAO – Ofício-Circular CNMP nº 57/2026
+          {p.modo === "membro" ? " – detalhamento de membro" : ""}
         </h1>
         <p className="mt-1">
           Emitido em {emitido}. Arquivo: {p.arquivo} ({p.nLinhas} linhas, competências{" "}
@@ -131,147 +137,169 @@ export function Relatorio(p: Props) {
         </p>
       )}
 
-      <H2>2. Resultado</H2>
-      <table className="w-full border-collapse">
-        <tbody>
-          <tr>
-            <td className={td + " w-1/2"}>Total a pagar (soma dos lançamentos)</td>
-            <td className={tdr + " text-left text-sm font-bold"}>{brl(p.total)}</td>
-          </tr>
-          <tr>
-            <td className={td}>Total sem arredondamento</td>
-            <td className={tdr + " text-left"}>{brl(p.exato)}</td>
-          </tr>
-          <tr>
-            <td className={td}>Membros com lançamento</td>
-            <td className={tdr + " text-left"}>{p.membrosCom}</td>
-          </tr>
-          <tr>
-            <td className={td}>Lançamentos (um por membro e competência)</td>
-            <td className={tdr + " text-left"}>{p.nLanc}</td>
-          </tr>
-          <tr>
-            <td className={td}>Meses-membro reduzidos pelos limites do cenário</td>
-            <td className={tdr + " text-left"}>{p.limitados}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <H2>3. Por competência</H2>
-      <table className="w-full border-collapse">
-        <thead>
-          <tr>
-            <th className={th}>Competência</th>
-            <th className={thr}>Membros</th>
-            <th className={thr}>Lançamentos</th>
-            <th className={thr}>Limitados</th>
-            <th className={thr}>Diferença PVTAC</th>
-            <th className={thr}>Diferença GECJAO</th>
-            <th className={thr}>A pagar</th>
-          </tr>
-        </thead>
-        <tbody>
-          {p.porComp.map((c) => (
-            <tr key={c.c}>
-              <td className={td}>{c.c}</td>
-              <td className={tdr}>{c.membros}</td>
-              <td className={tdr}>{c.lanc}</td>
-              <td className={tdr}>{c.limitados}</td>
-              <td className={tdr}>{brl(c.pvtac)}</td>
-              <td className={tdr}>{brl(c.gecjao)}</td>
-              <td className={tdr}>{brl(c.total)}</td>
-            </tr>
-          ))}
-          <tr className="font-semibold">
-            <td className={td}>Total</td>
-            <td className={tdr}>{p.membrosCom}</td>
-            <td className={tdr}>{p.nLanc}</td>
-            <td className={tdr}>{p.limitados}</td>
-            <td className={tdr}>{brl(p.porComp.reduce((s, c) => s + c.pvtac, 0))}</td>
-            <td className={tdr}>{brl(p.porComp.reduce((s, c) => s + c.gecjao, 0))}</td>
-            <td className={tdr}>{brl(p.total)}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p className="mt-1 text-[10px]">
-        As diferenças de PVTAC e GECJAO são brutas (V e W do modelo), antes de zerar valores
-        negativos e de aplicar os limites.
-      </p>
-
-      <H2>4. Comparativo dos 6 cenários</H2>
-      <p className="mb-1 text-[10px]">
-        Com o mesmo teto e as mesmas indenizações no limite de 35%. Em negrito, o cenário deste
-        relatório.
-      </p>
-      <table className="w-full border-collapse">
-        <thead>
-          <tr>
-            <th className={th}>Folga do teto</th>
-            <th className={th}>Limite de 35%</th>
-            <th className={thr}>Membros</th>
-            <th className={thr}>Lançamentos</th>
-            <th className={thr}>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {p.cenarios.map((c) => {
-            const atual = c.folga === cen.folga && c.limite === cen.limite;
-            return (
-              <tr key={`${c.folga}${c.limite}`} className={atual ? "font-bold" : ""}>
-                <td className={td}>{c.folga ? "Sim" : "Não"}</td>
-                <td className={td}>{LIM_LABEL[c.limite]}</td>
-                <td className={tdr}>{c.membros}</td>
-                <td className={tdr}>{c.lanc}</td>
-                <td className={tdr}>{brl(c.total)}</td>
+      {p.modo === "membro" ? (
+        <>
+          <H2>2. Detalhamento do membro</H2>
+          {p.detalhes}
+        </>
+      ) : (
+        <>
+          <H2>2. Resultado</H2>
+          <table className="w-full border-collapse">
+            <tbody>
+              <tr>
+                <td className={td + " w-1/2"}>Total a pagar (soma dos lançamentos)</td>
+                <td className={tdr + " text-left text-sm font-bold"}>{brl(p.total)}</td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+              <tr>
+                <td className={td}>Total sem arredondamento</td>
+                <td className={tdr + " text-left"}>{brl(p.exato)}</td>
+              </tr>
+              <tr>
+                <td className={td}>Membros com lançamento</td>
+                <td className={tdr + " text-left"}>{p.membrosCom}</td>
+              </tr>
+              <tr>
+                <td className={td}>Lançamentos (um por membro e competência)</td>
+                <td className={tdr + " text-left"}>{p.nLanc}</td>
+              </tr>
+              <tr>
+                <td className={td}>Meses-membro reduzidos pelos limites do cenário</td>
+                <td className={tdr + " text-left"}>{p.limitados}</td>
+              </tr>
+            </tbody>
+          </table>
 
-      <H2>5. Valores a pagar por membro</H2>
-      <p className="mb-1 text-[10px]">
-        {pagos.length} membros com lançamento, em ordem alfabética. Valores arredondados ao centavo.
-      </p>
-      <table className="w-full border-collapse text-[10px]">
-        <thead className="table-header-group">
-          <tr>
-            <th className={th}>Matrícula</th>
-            <th className={th}>Nome</th>
-            {p.comps.map((c) => (
-              <th key={c} className={thr}>
-                {c}
-              </th>
-            ))}
-            <th className={thr}>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pagos.map((m) => (
-            <tr key={m.matricula} className="break-inside-avoid">
-              <td className={td}>{m.matricula}</td>
-              <td className={td}>{m.nome}</td>
-              {p.comps.map((c) => (
-                <td key={c} className={tdr}>
-                  {m.meses[c] ? brl(m.meses[c]!) : "—"}
-                </td>
+          <H2>3. Por competência</H2>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                <th className={th}>Competência</th>
+                <th className={thr}>Membros</th>
+                <th className={thr}>Lançamentos</th>
+                <th className={thr}>Limitados</th>
+                <th className={thr}>Diferença PVTAC</th>
+                <th className={thr}>Diferença GECJAO</th>
+                <th className={thr}>A pagar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.porComp.map((c) => (
+                <tr key={c.c}>
+                  <td className={td}>{c.c}</td>
+                  <td className={tdr}>{c.membros}</td>
+                  <td className={tdr}>{c.lanc}</td>
+                  <td className={tdr}>{c.limitados}</td>
+                  <td className={tdr}>{brl(c.pvtac)}</td>
+                  <td className={tdr}>{brl(c.gecjao)}</td>
+                  <td className={tdr}>{brl(c.total)}</td>
+                </tr>
               ))}
-              <td className={tdr + " font-semibold"}>{brl(m.total)}</td>
-            </tr>
-          ))}
-          <tr className="font-semibold">
-            <td className={td} colSpan={2}>
-              Total
-            </td>
-            {p.comps.map((c) => (
-              <td key={c} className={tdr}>
-                {brl(totMes(c))}
-              </td>
-            ))}
-            <td className={tdr}>{brl(p.total)}</td>
-          </tr>
-        </tbody>
-      </table>
+              <tr className="font-semibold">
+                <td className={td}>Total</td>
+                <td className={tdr}>{p.membrosCom}</td>
+                <td className={tdr}>{p.nLanc}</td>
+                <td className={tdr}>{p.limitados}</td>
+                <td className={tdr}>{brl(p.porComp.reduce((s, c) => s + c.pvtac, 0))}</td>
+                <td className={tdr}>{brl(p.porComp.reduce((s, c) => s + c.gecjao, 0))}</td>
+                <td className={tdr}>{brl(p.total)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-1 text-[10px]">
+            As diferenças de PVTAC e GECJAO são brutas (V e W do modelo), antes de zerar valores
+            negativos e de aplicar os limites.
+          </p>
+
+          <H2>4. Comparativo dos 6 cenários</H2>
+          <p className="mb-1 text-[10px]">
+            Com o mesmo teto e as mesmas indenizações no limite de 35%. Em negrito, o cenário deste
+            relatório.
+          </p>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                <th className={th}>Folga do teto</th>
+                <th className={th}>Limite de 35%</th>
+                <th className={thr}>Membros</th>
+                <th className={thr}>Lançamentos</th>
+                <th className={thr}>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.cenarios.map((c) => {
+                const atual = c.folga === cen.folga && c.limite === cen.limite;
+                return (
+                  <tr key={`${c.folga}${c.limite}`} className={atual ? "font-bold" : ""}>
+                    <td className={td}>{c.folga ? "Sim" : "Não"}</td>
+                    <td className={td}>{LIM_LABEL[c.limite]}</td>
+                    <td className={tdr}>{c.membros}</td>
+                    <td className={tdr}>{c.lanc}</td>
+                    <td className={tdr}>{brl(c.total)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          <H2>5. Valores a pagar por membro</H2>
+          <p className="mb-1 text-[10px]">
+            {pagos.length} membros com lançamento, em ordem alfabética. Valores arredondados ao
+            centavo.
+          </p>
+          <table className="w-full border-collapse text-[10px]">
+            <thead className="table-header-group">
+              <tr>
+                <th className={th}>Matrícula</th>
+                <th className={th}>Nome</th>
+                {p.comps.map((c) => (
+                  <th key={c} className={thr}>
+                    {c}
+                  </th>
+                ))}
+                <th className={thr}>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pagos.map((m) => (
+                <tr key={m.matricula} className="break-inside-avoid">
+                  <td className={td}>{m.matricula}</td>
+                  <td className={td}>{m.nome}</td>
+                  {p.comps.map((c) => (
+                    <td key={c} className={tdr}>
+                      {m.meses[c] ? brl(m.meses[c]!) : "—"}
+                    </td>
+                  ))}
+                  <td className={tdr + " font-semibold"}>{brl(m.total)}</td>
+                </tr>
+              ))}
+              <tr className="font-semibold">
+                <td className={td} colSpan={2}>
+                  Total
+                </td>
+                {p.comps.map((c) => (
+                  <td key={c} className={tdr}>
+                    {brl(totMes(c))}
+                  </td>
+                ))}
+                <td className={tdr}>{brl(p.total)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          {p.detalhes && (
+            <>
+              <div className="break-before-page" />
+              <H2>6. Detalhamento por membro</H2>
+              <p className="mb-2 text-[10px]">
+                {p.nDetalhes} membros com valor a pagar, em ordem alfabética: comparativo pago ×
+                devido e, para cada competência, o contracheque e a memória de cálculo.
+              </p>
+              {p.detalhes}
+            </>
+          )}
+        </>
+      )}
 
       <footer className="mt-6 border-t border-gray-400 pt-2 text-[10px]">
         Documento com dados pessoais e funcionais: uso interno. Simulação gerada pelo Simulador

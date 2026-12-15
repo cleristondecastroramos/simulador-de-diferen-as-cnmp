@@ -54,7 +54,7 @@ function Linha2({
 
 function Passo({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
   return (
-    <div className="rounded border bg-card p-3">
+    <div className="break-inside-avoid rounded border bg-card p-3">
       <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">
         {n}. {titulo}
       </p>
@@ -63,7 +63,17 @@ function Passo({ n, titulo, children }: { n: number; titulo: string; children: R
   );
 }
 
-function MemoriaCalculo({ r, x, cen }: { r: Linha; x: Resultado; cen: Cenario }) {
+function MemoriaCalculo({
+  r,
+  x,
+  cen,
+  colunas,
+}: {
+  r: Linha;
+  x: Resultado;
+  cen: Cenario;
+  colunas?: boolean;
+}) {
   const baseP = r.G + r.H + r.I;
   const baseG = r.G + r.H + r.I + x.S;
   const indCont = [
@@ -74,7 +84,7 @@ function MemoriaCalculo({ r, x, cen }: { r: Linha; x: Resultado; cen: Cenario })
   ];
   const baseLim = cen.limite === "subsidio" ? r.G : cen.teto;
   return (
-    <div className="space-y-3 text-sm">
+    <div className={colunas ? "grid grid-cols-2 gap-2" : "space-y-3 text-sm"}>
       <Passo n={1} titulo="Base da PVTAC">
         <Linha2 rotulo="Subsídio" valor={brl(r.G)} />
         <Linha2 rotulo="+ ATS" valor={brl(r.H)} />
@@ -246,6 +256,106 @@ function Contracheque({ rubricas, comp }: { rubricas: Rubrica[]; comp: string })
   );
 }
 
+function TabelaComparativo({
+  comps,
+  meses,
+  sel,
+  onSel,
+}: {
+  comps: string[];
+  meses: Record<string, MesMembro>;
+  sel?: string;
+  onSel?: (c: string) => void;
+}) {
+  const disponiveis = comps.filter((c) => meses[c]);
+  const soma = (f: (m: MesMembro) => number) => disponiveis.reduce((s, c) => s + f(meses[c]!), 0);
+  return (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="text-muted-foreground">
+          <th className={thl}>Competência</th>
+          <th className={th}>Subsídio</th>
+          <th className={th}>PVTAC paga</th>
+          <th className={th}>PVTAC devida</th>
+          <th className={th}>Dif. PVTAC</th>
+          <th className={th}>GECJAO paga</th>
+          <th className={th}>GECJAO devida</th>
+          <th className={th}>Dif. GECJAO</th>
+          <th className={th}>Diferença</th>
+          <th className={th}>A pagar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {comps.map((c) => {
+          const m = meses[c];
+          if (!m)
+            return (
+              <tr key={c} className="text-muted-foreground">
+                <td className={tdl}>{c}</td>
+                <td className={tdl} colSpan={9}>
+                  Sem folha nesta competência.
+                </td>
+              </tr>
+            );
+          return (
+            <tr
+              key={c}
+              onClick={onSel ? () => onSel(c) : undefined}
+              className={
+                onSel
+                  ? `cursor-pointer ${c === sel ? "bg-accent font-semibold" : "hover:bg-muted"}`
+                  : ""
+              }
+            >
+              <td className={tdl}>
+                {c}
+                {m.x.limitadoPor && (
+                  <span className="ml-1 text-xs font-normal text-primary">
+                    ({m.x.limitadoPor === "folga" ? "limitado à folga" : "limitado a 35%"})
+                  </span>
+                )}
+              </td>
+              <td className={td}>{brl(m.r.G)}</td>
+              <td className={td}>{brl(m.r.K)}</td>
+              <td className={td}>{brl(m.x.S)}</td>
+              <td className={td}>{brl(m.x.V)}</td>
+              <td className={td}>{brl(m.r.L)}</td>
+              <td className={td}>{brl(m.x.U)}</td>
+              <td className={td}>{brl(m.x.W)}</td>
+              <td className={td}>{brl(m.x.bruto)}</td>
+              <td className={td + " font-semibold"}>{brl(m.x.valor)}</td>
+            </tr>
+          );
+        })}
+        <tr className="font-semibold">
+          <td className={tdl}>Total</td>
+          <td className={td}>{brl(soma((m) => m.r.G))}</td>
+          <td className={td}>{brl(soma((m) => m.r.K))}</td>
+          <td className={td}>{brl(soma((m) => m.x.S))}</td>
+          <td className={td}>{brl(soma((m) => m.x.V))}</td>
+          <td className={td}>{brl(soma((m) => m.r.L))}</td>
+          <td className={td}>{brl(soma((m) => m.x.U))}</td>
+          <td className={td}>{brl(soma((m) => m.x.W))}</td>
+          <td className={td}>{brl(soma((m) => m.x.bruto))}</td>
+          <td className={td}>{brl(soma((m) => m.x.valor))}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+type PropsDetalhe = {
+  nome: string;
+  matricula: string;
+  comps: string[];
+  meses: Record<string, MesMembro>;
+  rubricas: Rubrica[] | null;
+  cen: Cenario;
+};
+
+const SEM_CONTRACHEQUE =
+  "Para ver as rubricas do contracheque, carregue também o arquivo contracheques_simulador.csv na seção 1.";
+
 export function DetalheMembro({
   nome,
   matricula,
@@ -253,28 +363,33 @@ export function DetalheMembro({
   meses,
   rubricas,
   cen,
-}: {
-  nome: string;
-  matricula: string;
-  comps: string[];
-  meses: Record<string, MesMembro>;
-  rubricas: Rubrica[] | null;
-  cen: Cenario;
-}) {
+  onImprimir,
+}: PropsDetalhe & { onImprimir?: () => void }) {
   const disponiveis = comps.filter((c) => meses[c]);
   const [sel, setSel] = useState(disponiveis[0] ?? "");
   const atual = meses[sel];
-  const soma = (f: (m: MesMembro) => number) => disponiveis.reduce((s, c) => s + f(meses[c]!), 0);
 
   return (
     <div className="min-w-0 space-y-4">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-          Detalhamento do membro
-        </p>
-        <p className="text-base font-semibold">
-          {nome} <span className="font-normal text-muted-foreground">· matrícula {matricula}</span>
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-2 pr-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+            Detalhamento do membro
+          </p>
+          <p className="text-base font-semibold">
+            {nome}{" "}
+            <span className="font-normal text-muted-foreground">· matrícula {matricula}</span>
+          </p>
+        </div>
+        {onImprimir && (
+          <button
+            type="button"
+            onClick={onImprimir}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-dark"
+          >
+            Imprimir detalhamento
+          </button>
+        )}
       </div>
 
       <div>
@@ -283,73 +398,7 @@ export function DetalheMembro({
           Clique em uma competência para ver o contracheque e a memória de cálculo.
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-muted-foreground">
-                <th className={thl}>Competência</th>
-                <th className={th}>Subsídio</th>
-                <th className={th}>PVTAC paga</th>
-                <th className={th}>PVTAC devida</th>
-                <th className={th}>Dif. PVTAC</th>
-                <th className={th}>GECJAO paga</th>
-                <th className={th}>GECJAO devida</th>
-                <th className={th}>Dif. GECJAO</th>
-                <th className={th}>Diferença</th>
-                <th className={th}>A pagar</th>
-              </tr>
-            </thead>
-            <tbody>
-              {comps.map((c) => {
-                const m = meses[c];
-                if (!m)
-                  return (
-                    <tr key={c} className="text-muted-foreground">
-                      <td className={tdl}>{c}</td>
-                      <td className={tdl} colSpan={9}>
-                        Sem folha nesta competência.
-                      </td>
-                    </tr>
-                  );
-                return (
-                  <tr
-                    key={c}
-                    onClick={() => setSel(c)}
-                    className={`cursor-pointer ${c === sel ? "bg-accent font-semibold" : "hover:bg-muted"}`}
-                  >
-                    <td className={tdl}>
-                      {c}
-                      {m.x.limitadoPor && (
-                        <span className="ml-1 text-xs font-normal text-primary">
-                          ({m.x.limitadoPor === "folga" ? "limitado à folga" : "limitado a 35%"})
-                        </span>
-                      )}
-                    </td>
-                    <td className={td}>{brl(m.r.G)}</td>
-                    <td className={td}>{brl(m.r.K)}</td>
-                    <td className={td}>{brl(m.x.S)}</td>
-                    <td className={td}>{brl(m.x.V)}</td>
-                    <td className={td}>{brl(m.r.L)}</td>
-                    <td className={td}>{brl(m.x.U)}</td>
-                    <td className={td}>{brl(m.x.W)}</td>
-                    <td className={td}>{brl(m.x.bruto)}</td>
-                    <td className={td + " font-semibold"}>{brl(m.x.valor)}</td>
-                  </tr>
-                );
-              })}
-              <tr className="font-semibold">
-                <td className={tdl}>Total</td>
-                <td className={td}>{brl(soma((m) => m.r.G))}</td>
-                <td className={td}>{brl(soma((m) => m.r.K))}</td>
-                <td className={td}>{brl(soma((m) => m.x.S))}</td>
-                <td className={td}>{brl(soma((m) => m.x.V))}</td>
-                <td className={td}>{brl(soma((m) => m.r.L))}</td>
-                <td className={td}>{brl(soma((m) => m.x.U))}</td>
-                <td className={td}>{brl(soma((m) => m.x.W))}</td>
-                <td className={td}>{brl(soma((m) => m.x.bruto))}</td>
-                <td className={td}>{brl(soma((m) => m.x.valor))}</td>
-              </tr>
-            </tbody>
-          </table>
+          <TabelaComparativo comps={comps} meses={meses} sel={sel} onSel={setSel} />
         </div>
       </div>
 
@@ -374,8 +423,7 @@ export function DetalheMembro({
                 <Contracheque rubricas={rubricas} comp={sel} />
               ) : (
                 <p className="rounded border border-dashed p-3 text-sm text-muted-foreground">
-                  Para ver as rubricas do contracheque, carregue também o arquivo
-                  contracheques_simulador.csv na seção 1.
+                  {SEM_CONTRACHEQUE}
                 </p>
               )}
             </div>
@@ -387,5 +435,39 @@ export function DetalheMembro({
         </>
       )}
     </div>
+  );
+}
+
+/** Versão para impressão: comparativo e, para cada competência, contracheque e memória de cálculo. */
+export function DetalheMembroImpressao({
+  nome,
+  matricula,
+  comps,
+  meses,
+  rubricas,
+  cen,
+}: PropsDetalhe) {
+  const disponiveis = comps.filter((c) => meses[c]);
+  return (
+    <section className="detalhe-impressao text-[10px] [&_*]:text-[10px]">
+      <h3 className="mb-1 border-l-4 border-primary pl-2 font-semibold [&]:text-[12px]">
+        {nome} · matrícula {matricula}
+      </h3>
+      <p className="mb-1 font-semibold">Comparativo mensal: pago × devido</p>
+      <TabelaComparativo comps={comps} meses={meses} />
+      {disponiveis.map((c) => (
+        <div key={c} className="mt-3">
+          <p className="mb-1 border-b border-primary font-semibold text-primary">Competência {c}</p>
+          <p className="mb-1 font-semibold">Contracheque</p>
+          {rubricas ? (
+            <Contracheque rubricas={rubricas} comp={c} />
+          ) : (
+            <p className="text-muted-foreground">{SEM_CONTRACHEQUE}</p>
+          )}
+          <p className="mt-2 mb-1 font-semibold break-after-avoid">Memória de cálculo</p>
+          <MemoriaCalculo r={meses[c]!.r} x={meses[c]!.x} cen={cen} colunas />
+        </div>
+      ))}
+    </section>
   );
 }
