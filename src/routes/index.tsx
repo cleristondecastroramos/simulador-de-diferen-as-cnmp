@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, Fragment } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import {
   parseCSV,
   parseContracheques,
@@ -290,11 +290,15 @@ function Index() {
 
   const sortBtn = (k: typeof ord.k, label: string) => (
     <button
+      type="button"
+      title={`Ordenar por ${label.toLowerCase()}`}
       className="font-semibold hover:text-primary"
       onClick={() => setOrd((o) => ({ k, asc: o.k === k ? !o.asc : k !== "total" }))}
     >
       {label}
-      {ord.k === k ? (ord.asc ? " ▲" : " ▼") : ""}
+      <span className={ord.k === k ? "" : "text-muted-foreground"}>
+        {ord.k === k ? (ord.asc ? " ▲" : " ▼") : " ⇅"}
+      </span>
     </button>
   );
   const sel = "rounded-md border border-input bg-background px-3 py-2 text-sm";
@@ -637,21 +641,18 @@ function Index() {
               <Section title="Gráfico por competência">
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={porComp}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <BarChart data={porComp} margin={{ top: 24, right: 8, bottom: 0, left: 8 }}>
                       <XAxis dataKey="c" fontSize={12} />
-                      <YAxis
-                        fontSize={11}
-                        width={80}
-                        tickFormatter={(v) => (v / 1000).toLocaleString("pt-BR") + " mil"}
-                      />
                       <Tooltip formatter={(v: number) => brl(v)} />
-                      <Bar
-                        dataKey="total"
-                        name="Total"
-                        fill="var(--primary)"
-                        radius={[4, 4, 0, 0]}
-                      />
+                      <Bar dataKey="total" name="Total" fill="var(--primary)">
+                        <LabelList
+                          dataKey="total"
+                          position="top"
+                          fontSize={12}
+                          fill="var(--foreground)"
+                          formatter={(v: number) => brl(v)}
+                        />
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -687,7 +688,25 @@ function Index() {
             <Section
               title="Por membro"
               right={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-2 text-sm">
+                    Ordenar por
+                    <select
+                      value={`${ord.k}-${ord.asc ? "asc" : "desc"}`}
+                      onChange={(e) => {
+                        const [k, d] = e.target.value.split("-") as [typeof ord.k, string];
+                        setOrd({ k, asc: d === "asc" });
+                      }}
+                      className={sel}
+                    >
+                      <option value="total-desc">Total (maior primeiro)</option>
+                      <option value="total-asc">Total (menor primeiro)</option>
+                      <option value="nome-asc">Nome (A–Z)</option>
+                      <option value="nome-desc">Nome (Z–A)</option>
+                      <option value="matricula-asc">Matrícula (crescente)</option>
+                      <option value="matricula-desc">Matrícula (decrescente)</option>
+                    </select>
+                  </label>
                   <input
                     placeholder="Buscar nome ou matrícula"
                     value={busca}
