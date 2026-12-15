@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Calculation logic lives in src/lib/simulador.ts (pure, tested in src/test/simulador.test.ts); UI in src/routes/index.tsx. Why: keep rules testable.
+- No backend: CSV is parsed and kept in browser memory only. Why: data must not leave the browser.
