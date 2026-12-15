@@ -13,8 +13,8 @@ O sistema foi pensado para **telas de computador**: ocupa a largura inteira da j
 3. Ao lado do botão, aparece a situação de cada arquivo:
    - **Dados:** nome do arquivo, número de linhas e de competências;
    - **Contracheques:** nome do arquivo e número de rubricas, ou "não carregado (opcional…)".
-4. Logo abaixo, aparece o resultado da **conferência com a planilha-modelo**:
-   - ✓ verde: o cálculo do app reproduz a planilha em todas as linhas;
+4. Logo abaixo, aparece o resultado da **conferência com o cálculo do levantamento**:
+   - ✓ verde: o cálculo do app reproduz, em todas as linhas, a diferença calculada pelo script do levantamento;
    - ✗ vermelho: há divergência. Não use os valores antes de verificar.
 
 Para trocar um arquivo, basta carregá-lo de novo. Se um arquivo estiver fora do formato, o app mostra uma mensagem dizendo o que falta. Os dados ficam só na memória do navegador: ao recarregar a página, carregue os arquivos de novo.
@@ -181,7 +181,7 @@ Não. Cada lançamento é arredondado ao centavo, mês a mês. O total a pagar �
 A diferença dele em cada mês é menor que meio centavo, então arredonda para R$ 0,00. Só valores maiores que zero geram lançamento.
 
 **Mudei o teto e a conferência continua ✓. Faz sentido?**
-Sim. A conferência sempre usa o teto do arquivo, sem limites, para comparar com a planilha-modelo. Ela não depende do cenário da tela.
+Sim. A conferência sempre usa o teto do arquivo, sem limites, para comparar com o cálculo do levantamento. Ela não depende do cenário da tela.
 
 **Preciso carregar o arquivo de contracheques?**
 Não. Ele só alimenta a parte "Contracheque" do detalhamento e dos relatórios. Os cálculos dependem apenas do `dados_simulador.csv`.

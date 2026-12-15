@@ -50,7 +50,7 @@ docs/                         ← esta documentação
 | `parseContracheques(text)`                 | Lê o `contracheques_simulador.csv`                                  |
 | `tipoArquivo(text)`                        | Diz se um CSV é de dados ou de contracheques, pelo cabeçalho        |
 | `splitLinha(l)`                            | Divide uma linha CSV respeitando campos entre aspas                 |
-| `modelo(r, teto)`                          | Colunas R a X da planilha-modelo                                    |
+| `modelo(r, teto)`                          | Colunas R a X do modelo (base da GECJAO = base da PVTAC)            |
 | `espaco35(r, c)`                           | Espaço disponível no limite de 35%                                  |
 | `calcular(r, c)`                           | Resultado completo de uma linha num cenário (bruto, limites, valor) |
 | `centavos(x)`                              | Arredondamento ao centavo, meio centavo para cima                   |
@@ -129,7 +129,7 @@ npm run build
 3. Atualize a memória de cálculo em `src/components/detalhe-membro.tsx` (`MemoriaCalculo`), se os passos mudarem.
 4. Atualize [calculo.md](calculo.md).
 
-Lembre-se de que a conferência compara o app com a coluna `ref_dif_nao`, que vem da planilha-modelo. Uma mudança que altere o cenário sem limites vai aparecer como divergência.
+Lembre-se de que a conferência compara o app com a coluna `ref_dif_nao`, que vem do cálculo em Python do script do levantamento (`scripts/calculo_oficio57.py`, fora deste repositório). Uma mudança que altere o cenário sem limites vai aparecer como divergência até que o script seja ajustado da mesma forma e o `dados_simulador.csv` seja gerado de novo.
 
 ---
 

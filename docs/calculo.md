@@ -1,6 +1,6 @@
 # Regras de cálculo
 
-Este documento descreve como o simulador calcula a diferença de PVTAC e GECJAO de cada membro em cada competência. O cálculo reproduz as colunas **R a Y** da planilha-modelo do Ofício-Circular CNMP nº 57/2026.
+Este documento descreve como o simulador calcula a diferença de PVTAC e GECJAO de cada membro em cada competência. O cálculo segue as colunas **R a Y** da planilha-modelo do Ofício-Circular CNMP nº 57/2026, com uma diferença na base da GECJAO (coluna T), explicada na seção 2.
 
 O código fica em [`src/lib/simulador.ts`](../src/lib/simulador.ts), nas funções `modelo`, `espaco35`, `calcular` e `centavos`. Os testes ficam em [`src/test/simulador.test.ts`](../src/test/simulador.test.ts).
 
@@ -49,7 +49,8 @@ Observações:
 
 - **V e W são compensadas entre si.** Se a PVTAC foi paga a mais e a GECJAO a menos, as duas diferenças se somam, e só o resultado positivo é pago.
 - A **diferença bruta** é `MAX(0 ; V + W)`: o valor antes de qualquer limite.
-- As alíquotas P e Q vêm do arquivo com 10 casas decimais, para reproduzir a planilha com precisão.
+- **Diferença em relação à planilha-modelo:** na planilha, a base da GECJAO é `MIN(G + H + I + S ; teto)`, ou seja, inclui a PVTAC devida. No simulador e no script do levantamento, a base da GECJAO é igual à base da PVTAC (`T = R`), porque a PVTAC é indenizatória. Por isso, os valores do app não coincidem com os da planilha-modelo recalculada quando a fórmula dela não é ajustada.
+- As alíquotas P e Q vêm do arquivo com 10 casas decimais, para reproduzir o cálculo com precisão.
 
 ---
 
@@ -111,12 +112,12 @@ O valor de cada mês é arredondado **ao centavo, com meio centavo para cima**, 
 
 ---
 
-## 5. Conferência com a planilha-modelo
+## 5. Conferência com o cálculo do levantamento
 
-Quando o `dados_simulador.csv` traz a coluna `ref_dif_nao` (a diferença calculada pela planilha-modelo, sem limite de folga e sem limite de 35%), o app recalcula todas as linhas nessas mesmas condições e compara:
+Quando o `dados_simulador.csv` traz a coluna `ref_dif_nao` (a diferença calculada pelo script do levantamento, com as mesmas regras do app, sem limite de folga e sem limite de 35%), o app recalcula todas as linhas nessas mesmas condições e compara:
 
-- **✓ Cálculo conferido**: todas as linhas diferem menos de meio centavo da planilha;
-- **✗ O cálculo diverge da planilha-modelo**: alguma linha difere mais que isso. A mensagem mostra a maior diferença encontrada e avisa para não usar os valores sem verificar.
+- **✓ Cálculo conferido**: todas as linhas diferem menos de meio centavo do valor de referência;
+- **✗ O cálculo diverge do levantamento**: alguma linha difere mais que isso. A mensagem mostra a maior diferença encontrada e avisa para não usar os valores sem verificar.
 
 A conferência usa o teto do arquivo e considera todas as indenizações, independentemente do cenário escolhido na tela.
 
@@ -171,13 +172,13 @@ Cálculo:
 
 Resultado em alguns cenários:
 
-| Cenário                                          | Conta                                     | A pagar                         |
-| ------------------------------------------------ | ----------------------------------------- | ------------------------------- |
-| Folga Não, sem limite                            | diferença bruta                           | 1.300,00                        |
-| Folga Sim                                        | MIN(1.300 ; 7.366,19)                     | 1.300,00 (a folga não limita)   |
-| 35% do subsídio, GECJAO e auxílio-saúde contam   | espaço = 10.500 − (5.000 + 2.000) = 3.500 | 1.300,00 (não limita)           |
-| Idem, com mais 2.500,00 de licença-prêmio no mês | espaço = 10.500 − 9.500 = 1.000           | **1.000,00** (limitado a 35%)   |
-| Folga Sim, com 6.500,00 pagos em outro órgão     | X = 46.366,19 − 45.500 = 866,19           | **866,19** (limitado à folga)   |
+| Cenário                                          | Conta                                     | A pagar                       |
+| ------------------------------------------------ | ----------------------------------------- | ----------------------------- |
+| Folga Não, sem limite                            | diferença bruta                           | 1.300,00                      |
+| Folga Sim                                        | MIN(1.300 ; 7.366,19)                     | 1.300,00 (a folga não limita) |
+| 35% do subsídio, GECJAO e auxílio-saúde contam   | espaço = 10.500 − (5.000 + 2.000) = 3.500 | 1.300,00 (não limita)         |
+| Idem, com mais 2.500,00 de licença-prêmio no mês | espaço = 10.500 − 9.500 = 1.000           | **1.000,00** (limitado a 35%) |
+| Folga Sim, com 6.500,00 pagos em outro órgão     | X = 46.366,19 − 45.500 = 866,19           | **866,19** (limitado à folga) |
 
 ---
 

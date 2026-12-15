@@ -133,8 +133,8 @@ export function Relatorio(p: Props) {
       {p.conf && (
         <p className="mt-2">
           {p.conf.ok
-            ? `Conferência do cálculo: reproduz a planilha-modelo nas ${p.conf.n} linhas (comparação feita sem limite de folga e sem limite de 35%).`
-            : `ATENÇÃO: o cálculo diverge da planilha-modelo (diferença máxima de ${brl(p.conf.dif)}).`}
+            ? `Conferência do cálculo: reproduz o levantamento nas ${p.conf.n} linhas (comparação feita sem limite de folga e sem limite de 35%).`
+            : `ATENÇÃO: o cálculo diverge do levantamento (diferença máxima de ${brl(p.conf.dif)}).`}
         </p>
       )}
 

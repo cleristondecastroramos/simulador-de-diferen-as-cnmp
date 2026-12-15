@@ -131,7 +131,7 @@ function Index() {
     [linhas],
   );
   const totGecjao = linhas.reduce((s, r) => s + r.L, 0);
-  // conferência com a planilha-modelo: sem limite de folga, sem 35%, teto do arquivo
+  // conferência com o cálculo do levantamento (ref_dif_nao): sem limite de folga, sem 35%, teto do arquivo
   const conf = useMemo(() => {
     const comRef = linhas.filter((r) => r.ref !== null);
     if (!comRef.length) return null;
@@ -444,8 +444,8 @@ function Index() {
           {conf && (
             <p className={`mt-3 text-sm ${conf.ok ? "text-emerald-700" : "text-destructive"}`}>
               {conf.ok
-                ? `✓ Cálculo conferido com a planilha-modelo nas ${conf.n} linhas (comparação feita sem limite de folga e sem limite de 35%).`
-                : `✗ O cálculo diverge da planilha-modelo (diferença máxima de ${brl(conf.dif)}). Não use os valores sem verificar.`}
+                ? `✓ Cálculo conferido com o levantamento nas ${conf.n} linhas (comparação feita sem limite de folga e sem limite de 35%).`
+                : `✗ O cálculo diverge do levantamento (diferença máxima de ${brl(conf.dif)}). Não use os valores sem verificar.`}
             </p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
