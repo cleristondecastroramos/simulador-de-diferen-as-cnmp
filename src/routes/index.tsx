@@ -16,6 +16,7 @@ import {
   type Limite35,
   type CatKey,
 } from "../lib/simulador";
+import { Relatorio } from "../components/relatorio";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -78,6 +79,7 @@ function Index() {
     asc: false,
   });
   const [aberto, setAberto] = useState<string | null>(null);
+  const [verRelatorio, setVerRelatorio] = useState(false);
 
   const [contaGecjao, setContaGecjao] = useState(true);
   const [categorias, setCategorias] = useState<Record<CatKey, boolean>>(todasCategorias());
@@ -232,6 +234,49 @@ function Index() {
     </button>
   );
   const sel = "rounded-md border border-input bg-background px-3 py-2 text-sm";
+  const btn =
+    "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90";
+
+  if (verRelatorio && linhas.length > 0) {
+    const membrosRel = [...membros.values()]
+      .map((m) => ({
+        matricula: m.matricula,
+        nome: m.nome,
+        total: m.total,
+        meses: Object.fromEntries(Object.entries(m.meses).map(([c, x]) => [c, x.valor])),
+      }))
+      .sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
+    return (
+      <div className="min-h-screen bg-muted/40 py-6 print:bg-white print:py-0">
+        <div className="mx-auto mb-4 flex max-w-[210mm] items-center justify-between gap-2 print:hidden">
+          <button
+            onClick={() => setVerRelatorio(false)}
+            className="rounded-md border bg-background px-4 py-2 text-sm"
+          >
+            ← Voltar ao simulador
+          </button>
+          <button onClick={() => window.print()} className={btn}>
+            Imprimir / salvar em PDF
+          </button>
+        </div>
+        <Relatorio
+          arquivo={arquivo}
+          nLinhas={linhas.length}
+          cen={cen}
+          conf={conf}
+          total={total}
+          exato={exato}
+          membrosCom={membrosCom}
+          nLanc={lanc.length}
+          limitados={limitados}
+          comps={comps}
+          porComp={porComp}
+          cenarios={cenarios}
+          membros={membrosRel}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-muted/40">
@@ -476,11 +521,18 @@ function Index() {
                     onChange={(e) => setBusca(e.target.value)}
                     className={sel + " w-56"}
                   />
-                  <button
-                    onClick={exportar}
-                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                  >
+                  <button onClick={exportar} className={btn}>
                     Exportar lançamentos (CSV)
+                  </button>
+                  <button
+                    onClick={() => {
+                      setBusca("");
+                      setVerRelatorio(true);
+                      window.scrollTo(0, 0);
+                    }}
+                    className={btn}
+                  >
+                    Relatório para impressão
                   </button>
                 </div>
               }

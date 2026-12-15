@@ -154,3 +154,15 @@
     color: var(--color-foreground);
   }
 }
+
+/* Relatório para impressão (src/components/relatorio.tsx) */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: white !important;
+  }
+}
