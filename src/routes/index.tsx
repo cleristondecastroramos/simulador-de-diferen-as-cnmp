@@ -3,6 +3,9 @@ import { useMemo, useState, Fragment } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   parseCSV,
+  parseContracheques,
+  tipoArquivo,
+  type Rubrica,
   calcular,
   ordemComp,
   brl,
@@ -17,6 +20,8 @@ import {
   type CatKey,
 } from "../lib/simulador";
 import { Relatorio } from "../components/relatorio";
+import { DetalheMembro, type MesMembro } from "../components/detalhe-membro";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import {
   AjudaFolga,
   AjudaLimite35,
@@ -79,6 +84,8 @@ function Section({
 function Index() {
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [arquivo, setArquivo] = useState("");
+  const [rubricas, setRubricas] = useState<Rubrica[] | null>(null);
+  const [arquivoCC, setArquivoCC] = useState("");
   const [erro, setErro] = useState("");
   const [folga, setFolga] = useState(false);
   const [limite, setLimite] = useState<Limite35>("nenhum");
@@ -150,6 +157,17 @@ function Index() {
     } as Record<string, OcorrenciaMes[]>;
   }, [linhas, comps]);
 
+  const rubricasPorMembro = useMemo(() => {
+    if (!rubricas) return null;
+    const m = new Map<string, Rubrica[]>();
+    for (const x of rubricas) {
+      const l = m.get(x.matricula) ?? [];
+      l.push(x);
+      m.set(x.matricula, l);
+    }
+    return m;
+  }, [rubricas]);
+
   const total = calc.reduce((s, x) => s + x.v, 0);
   const lanc = calc.filter((x) => x.v > 0);
   const membrosCom = new Set(lanc.map((x) => x.r.matricula)).size;
@@ -175,13 +193,13 @@ function Index() {
         matricula: string;
         nome: string;
         total: number;
-        meses: Record<string, (typeof calc)[number]["x"]>;
+        meses: Record<string, MesMembro>;
       }
     >();
     for (const { r, x, v } of calc) {
       const e = m.get(r.matricula) ?? { matricula: r.matricula, nome: r.nome, total: 0, meses: {} };
       e.total += v;
-      e.meses[r.competencia] = x;
+      e.meses[r.competencia] = { r, x };
       m.set(r.matricula, e);
     }
     const q = busca.trim().toLowerCase();
@@ -197,6 +215,8 @@ function Index() {
     });
     return arr;
   }, [calc, busca, ord]);
+
+  const membroAberto = aberto ? membros.find((m) => m.matricula === aberto) : undefined;
 
   const cenarios = useMemo(() => {
     const out: {
@@ -225,17 +245,30 @@ function Index() {
     return out;
   }, [linhas, teto, contaGecjao, categorias]);
 
-  async function onFile(f: File | undefined) {
-    if (!f) return;
+  // aceita um ou mais arquivos: dados_simulador.csv e, opcionalmente, contracheques_simulador.csv
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
     setErro("");
-    try {
-      const rows = parseCSV(await f.text());
-      setLinhas(rows);
-      setArquivo(f.name);
-      if (rows[0]?.N) setTetoTxt(num2(rows[0].N));
-    } catch (e) {
-      setErro(e instanceof Error ? e.message : "Arquivo inválido");
-      setLinhas([]);
+    for (const f of Array.from(files)) {
+      try {
+        const txt = await f.text();
+        const tipo = tipoArquivo(txt);
+        if (tipo === "dados") {
+          const rows = parseCSV(txt);
+          setLinhas(rows);
+          setArquivo(f.name);
+          if (rows[0]?.N) setTetoTxt(num2(rows[0].N));
+        } else if (tipo === "contracheques") {
+          setRubricas(parseContracheques(txt));
+          setArquivoCC(f.name);
+        } else {
+          throw new Error(
+            `${f.name}: arquivo não reconhecido. Use o dados_simulador.csv e o contracheques_simulador.csv.`,
+          );
+        }
+      } catch (e) {
+        setErro(e instanceof Error ? e.message : "Arquivo inválido");
+      }
     }
   }
 
@@ -267,7 +300,7 @@ function Index() {
         matricula: m.matricula,
         nome: m.nome,
         total: m.total,
-        meses: Object.fromEntries(Object.entries(m.meses).map(([c, x]) => [c, x.valor])),
+        meses: Object.fromEntries(Object.entries(m.meses).map(([c, mm]) => [c, mm.x.valor])),
       }))
       .sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
     return (
@@ -327,19 +360,32 @@ function Index() {
         <Section title="1. Importação">
           <div className="flex flex-wrap items-center gap-4">
             <label className="cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-dark">
-              Carregar arquivo CSV
+              Carregar arquivos CSV
               <input
                 type="file"
                 accept=".csv,text/csv"
+                multiple
                 className="hidden"
-                onChange={(e) => onFile(e.target.files?.[0])}
+                onChange={(e) => {
+                  void onFiles(e.target.files);
+                  e.target.value = "";
+                }}
               />
             </label>
-            <span className="text-sm text-muted-foreground">
-              {arquivo
-                ? `${arquivo} — ${linhas.length} linhas, ${comps.length} competências`
-                : "Nenhum arquivo carregado."}
-            </span>
+            <div className="text-sm text-muted-foreground">
+              <div>
+                Dados:{" "}
+                {arquivo
+                  ? `${arquivo} — ${linhas.length} linhas, ${comps.length} competências`
+                  : "não carregado (obrigatório)."}
+              </div>
+              <div>
+                Contracheques:{" "}
+                {arquivoCC
+                  ? `${arquivoCC} — ${rubricas?.length ?? 0} rubricas`
+                  : "não carregado (opcional, para o detalhamento por membro)."}
+              </div>
+            </div>
           </div>
           {erro && <p className="mt-3 text-sm text-destructive">{erro}</p>}
           {conf && (
@@ -350,8 +396,10 @@ function Index() {
             </p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Use o arquivo dados_simulador.csv gerado pelo script do levantamento. Os dados são
-            processados apenas no seu navegador e não são enviados a nenhum servidor.
+            Selecione o dados_simulador.csv e, para ver o contracheque de cada membro, também o
+            contracheques_simulador.csv (os dois podem ser escolhidos juntos). Ambos são gerados
+            pelo script do levantamento. Os dados são processados apenas no seu navegador e não são
+            enviados a nenhum servidor.
           </p>
         </Section>
 
@@ -634,57 +682,39 @@ function Index() {
                           <td className="text-right">
                             <button
                               className="text-xs text-primary underline"
-                              onClick={() => setAberto(aberto === m.matricula ? null : m.matricula)}
+                              onClick={() => setAberto(m.matricula)}
                             >
-                              {aberto === m.matricula ? "Ocultar" : "Detalhe"}
+                              Detalhar
                             </button>
                           </td>
                         </tr>
-                        {aberto === m.matricula && (
-                          <tr className="border-b bg-muted/40">
-                            <td colSpan={4} className="px-4 py-3">
-                              <div className="flex flex-wrap gap-3">
-                                {comps.map((c) => {
-                                  const x = m.meses[c];
-                                  return (
-                                    <div
-                                      key={c}
-                                      className="min-w-40 rounded border bg-card px-3 py-2 text-xs"
-                                    >
-                                      <div className="text-muted-foreground">{c}</div>
-                                      {x === undefined ? (
-                                        <div>—</div>
-                                      ) : (
-                                        <>
-                                          <div className="text-sm font-semibold tabular-nums">
-                                            {brl(x.valor)}
-                                          </div>
-                                          <div className="tabular-nums">PVTAC {brl(x.V)}</div>
-                                          <div className="tabular-nums">GECJAO {brl(x.W)}</div>
-                                          {x.limitadoPor && (
-                                            <div className="text-amber-700">
-                                              Limitado{" "}
-                                              {x.limitadoPor === "folga"
-                                                ? "pela folga do teto"
-                                                : "pelos 35%"}{" "}
-                                              (bruto {brl(x.bruto)})
-                                            </div>
-                                          )}
-                                        </>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </td>
-                          </tr>
-                        )}
                       </Fragment>
                     ))}
                   </tbody>
                 </table>
               </div>
             </Section>
+            <Dialog open={!!membroAberto} onOpenChange={(o) => !o && setAberto(null)}>
+              <DialogContent className="max-h-[92vh] max-w-[min(96vw,1400px)] grid-cols-1 overflow-y-auto p-4 sm:p-6 [&>*]:min-w-0">
+                <DialogTitle className="sr-only">
+                  Detalhamento de {membroAberto?.nome ?? ""}
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Contracheque, comparativo pago × devido e memória de cálculo por competência.
+                </DialogDescription>
+                {membroAberto && (
+                  <DetalheMembro
+                    key={membroAberto.matricula}
+                    nome={membroAberto.nome}
+                    matricula={membroAberto.matricula}
+                    comps={comps}
+                    meses={membroAberto.meses}
+                    rubricas={rubricasPorMembro?.get(membroAberto.matricula) ?? null}
+                    cen={cen}
+                  />
+                )}
+              </DialogContent>
+            </Dialog>
           </>
         )}
       </main>

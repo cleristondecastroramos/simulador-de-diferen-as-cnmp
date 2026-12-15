@@ -79,13 +79,48 @@ const OBRIGATORIAS = [
   ...CATEGORIAS.map((c) => c.key),
 ];
 
-export function parseCSV(text: string): Linha[] {
-  const lines = text
+/** Separa uma linha de CSV com ";", respeitando campos entre aspas ("" dentro das aspas vira "). */
+export function splitLinha(l: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < l.length; i++) {
+    const ch = l[i];
+    if (q) {
+      if (ch === '"' && l[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ";") {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+const linhasDe = (text: string) =>
+  text
     .replace(/^\uFEFF/, "")
     .split(/\r?\n/)
     .filter((l) => l.trim());
+const cabecalho = (l: string | undefined) => splitLinha(l ?? "").map((h) => h.trim().toLowerCase());
+
+/** Identifica o arquivo pelo cabeçalho. */
+export function tipoArquivo(text: string): "dados" | "contracheques" | null {
+  const head = cabecalho(linhasDe(text.slice(0, 2000))[0]);
+  if (head.includes("aliq_pvtac")) return "dados";
+  if (head.includes("codigo") && head.includes("proventos")) return "contracheques";
+  return null;
+}
+
+export function parseCSV(text: string): Linha[] {
+  const lines = linhasDe(text);
   if (!lines.length) return [];
-  const head = (lines[0] ?? "").split(";").map((h) => h.trim().toLowerCase());
+  const head = cabecalho(lines[0]);
   const falt = OBRIGATORIAS.filter((c) => !head.includes(c));
   if (falt.length)
     throw new Error(
@@ -94,7 +129,7 @@ export function parseCSV(text: string): Linha[] {
     );
   const ix = (c: string) => head.indexOf(c);
   return lines.slice(1).map((l, i) => {
-    const p = l.split(";");
+    const p = splitLinha(l);
     const g = (c: string) => (p[ix(c)] ?? "").trim();
     const n = (c: string) => parseNum(g(c));
     const ind = Object.fromEntries(CATEGORIAS.map((c) => [c.key, n(c.key)])) as Record<
@@ -130,6 +165,73 @@ export function parseCSV(text: string): Linha[] {
   });
 }
 
+/** Uma rubrica do contracheque, como veio da folha analítica. */
+export type Rubrica = {
+  competencia: string;
+  matricula: string;
+  codigo: string;
+  descricao: string;
+  qtde: number;
+  proventos: number;
+  descontos: number;
+  /** coluna do modelo em que o valor entra (subsidio, ats, pvtac_paga, ..., desconsiderada) */
+  classificacao: string;
+  categoria_ind: string;
+  /** competência em que o valor é considerado no cálculo (difere da de pagamento nos retroativos de PVTAC) */
+  competencia_considerada: string;
+};
+
+export const CLASSIFICACAO: Record<string, string> = {
+  subsidio: "Subsídio (base)",
+  ats: "ATS (base)",
+  outras_remuneratorias: "Outras remuneratórias (base)",
+  gaju: "GAJU",
+  pvtac_paga: "PVTAC paga",
+  gecjao_paga: "GECJAO paga",
+  verbas_indenizatorias: "Indenizatória",
+  desconsiderada: "Fora do cálculo",
+};
+
+const COLS_CONTRACHEQUE = [
+  "competencia",
+  "matricula",
+  "codigo",
+  "descricao",
+  "proventos",
+  "descontos",
+  "classificacao",
+  "competencia_considerada",
+];
+
+export function parseContracheques(text: string): Rubrica[] {
+  const lines = linhasDe(text);
+  if (!lines.length) return [];
+  const head = cabecalho(lines[0]);
+  const falt = COLS_CONTRACHEQUE.filter((c) => !head.includes(c));
+  if (falt.length)
+    throw new Error(
+      "Arquivo de contracheques fora do formato esperado (use o contracheques_simulador.csv). Colunas ausentes: " +
+        falt.join(", "),
+    );
+  const ix = (c: string) => head.indexOf(c);
+  return lines.slice(1).map((l) => {
+    const p = splitLinha(l);
+    const g = (c: string) => (ix(c) < 0 ? "" : (p[ix(c)] ?? "").trim());
+    return {
+      competencia: g("competencia"),
+      matricula: g("matricula"),
+      codigo: g("codigo"),
+      descricao: g("descricao"),
+      qtde: parseNum(g("qtde")),
+      proventos: parseNum(g("proventos")),
+      descontos: parseNum(g("descontos")),
+      classificacao: g("classificacao"),
+      categoria_ind: g("categoria_ind"),
+      competencia_considerada: g("competencia_considerada") || g("competencia"),
+    };
+  });
+}
+
 /** Colunas R a X do modelo, com o teto do cenário. */
 export function modelo(r: Linha, teto: number) {
   const { G, H, I, J, K, L, O, P, Q } = r;
@@ -145,6 +247,11 @@ export function modelo(r: Linha, teto: number) {
 }
 
 export type Resultado = {
+  /** base da PVTAC (R), PVTAC devida (S), base da GECJAO (T), GECJAO devida (U) */
+  R: number;
+  S: number;
+  T: number;
+  U: number;
   /** diferença de PVTAC (V) e de GECJAO (W) */
   V: number;
   W: number;
@@ -169,7 +276,7 @@ export function espaco35(r: Linha, c: Cenario): number | null {
 }
 
 export function calcular(r: Linha, c: Cenario): Resultado {
-  const { V, W, X } = modelo(r, c.teto);
+  const { R, S, T, U, V, W, X } = modelo(r, c.teto);
   const bruto = Math.max(0, V + W);
   const esp = espaco35(r, c);
   let exato = bruto;
@@ -184,7 +291,20 @@ export function calcular(r: Linha, c: Cenario): Resultado {
   }
   exato = Math.max(0, exato);
   if (exato > bruto - 0.005) limitadoPor = null;
-  return { V, W, bruto, folga: X, espaco35: esp, exato, valor: centavos(exato), limitadoPor };
+  return {
+    R,
+    S,
+    T,
+    U,
+    V,
+    W,
+    bruto,
+    folga: X,
+    espaco35: esp,
+    exato,
+    valor: centavos(exato),
+    limitadoPor,
+  };
 }
 
 export const valorAPagar = (r: Linha, c: Cenario) => calcular(r, c).valor;

@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   calcular,
+  parseContracheques,
+  splitLinha,
+  tipoArquivo,
   centavos,
   exportCSV,
   parseCSV,
@@ -145,5 +148,44 @@ describe("arquivo", () => {
       "1;Fulano;mai/2026;Ofício CNMP 57/2026;Ofício 57/2026 CNMP;1234,56",
       "1;Beltrano;jun/2026;Ofício CNMP 57/2026;Ofício 57/2026 CNMP;10,50",
     ]);
+  });
+});
+
+describe("contracheques", () => {
+  const cab =
+    "competencia;matricula;codigo;descricao;qtde;proventos;descontos;classificacao;categoria_ind;competencia_considerada";
+  const txt =
+    "\uFEFF" +
+    cab +
+    "\r\n" +
+    "set/2026;1;09301;PVTAC - DIFERENÇA;30;1987,66;0,00;pvtac_paga;;ago/2026\r\n" +
+    'jul/2026;1;01400;"COMPLEMENTO : A; B";25;1602,95;0,00;outras_remuneratorias;;jul/2026\r\n';
+  it("separa campos entre aspas com ponto e vírgula", () => {
+    expect(splitLinha('a;"b; c";"d ""e""";f')).toEqual(["a", "b; c", 'd "e"', "f"]);
+  });
+  it("identifica o tipo de arquivo pelo cabeçalho", () => {
+    expect(tipoArquivo(txt)).toBe("contracheques");
+    expect(tipoArquivo("competencia;matricula;aliq_pvtac\n")).toBe("dados");
+    expect(tipoArquivo("x;y\n1;2")).toBeNull();
+  });
+  it("lê as rubricas, inclusive a competência considerada", () => {
+    const [a, b] = parseContracheques(txt);
+    expect(a).toMatchObject({
+      codigo: "09301",
+      proventos: 1987.66,
+      competencia_considerada: "ago/2026",
+    });
+    expect(b).toMatchObject({
+      descricao: "COMPLEMENTO : A; B",
+      qtde: 25,
+      classificacao: "outras_remuneratorias",
+    });
+  });
+  it("o cálculo expõe as parcelas devidas", () => {
+    const x = calcular(r, base);
+    expect(x.S).toBeCloseTo(1650, 9);
+    expect(x.U).toBeCloseTo(2530, 9);
+    expect(x.R).toBe(11000);
+    expect(x.T).toBe(12650);
   });
 });
