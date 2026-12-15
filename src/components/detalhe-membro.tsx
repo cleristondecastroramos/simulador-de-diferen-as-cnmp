@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GraficoCompetencia } from "./grafico-competencia";
 import {
   brl,
   CATEGORIAS,
@@ -446,7 +447,8 @@ export function DetalheMembroImpressao({
   meses,
   rubricas,
   cen,
-}: PropsDetalhe) {
+  grafico,
+}: PropsDetalhe & { grafico?: boolean }) {
   const disponiveis = comps.filter((c) => meses[c]);
   return (
     <section className="detalhe-impressao text-[10px] [&_*]:text-[10px]">
@@ -455,6 +457,12 @@ export function DetalheMembroImpressao({
       </h3>
       <p className="mb-1 font-semibold">Comparativo mensal: pago × devido</p>
       <TabelaComparativo comps={comps} meses={meses} />
+      {grafico && (
+        <GraficoCompetencia
+          dados={disponiveis.map((c) => ({ c, total: meses[c]!.x.valor }))}
+          titulo="Valor a pagar ao membro por competência"
+        />
+      )}
       {disponiveis.map((c) => (
         <div key={c} className="mt-3">
           <p className="mb-1 border-b border-primary font-semibold text-primary">Competência {c}</p>

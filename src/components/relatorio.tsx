@@ -1,4 +1,4 @@
-import { Bar, BarChart, LabelList, XAxis } from "recharts";
+import { GraficoCompetencia } from "./grafico-competencia";
 import { brl, CATEGORIAS, type Cenario, type Limite35 } from "../lib/simulador";
 
 export type LinhaComp = {
@@ -211,27 +211,7 @@ export function Relatorio(p: Props) {
             As diferenças de PVTAC e GECJAO são brutas (V e W do modelo), antes de zerar valores
             negativos e de aplicar os limites.
           </p>
-          <div className="mt-3 break-inside-avoid">
-            <p className="mb-1 font-semibold">Valor a pagar por competência</p>
-            {/* largura fixa e sem animação, para o gráfico sair completo na impressão */}
-            <BarChart
-              width={680}
-              height={210}
-              data={p.porComp}
-              margin={{ top: 20, right: 8, bottom: 0, left: 8 }}
-            >
-              <XAxis dataKey="c" fontSize={11} stroke="#000" tick={{ fill: "#000" }} />
-              <Bar dataKey="total" fill="var(--primary)" isAnimationActive={false}>
-                <LabelList
-                  dataKey="total"
-                  position="top"
-                  fontSize={11}
-                  fill="#000"
-                  formatter={(v: number) => brl(v)}
-                />
-              </Bar>
-            </BarChart>
-          </div>
+          <GraficoCompetencia dados={p.porComp} />
 
           <H2>4. Comparativo dos 6 cenários</H2>
           <p className="mb-1 text-[10px]">

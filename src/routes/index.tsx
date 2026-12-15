@@ -327,6 +327,7 @@ function Index() {
           meses={m.meses}
           rubricas={rubricasPorMembro?.get(m.matricula) ?? null}
           cen={cen}
+          grafico={!!umMembro}
         />
       </div>
     );
