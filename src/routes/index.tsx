@@ -39,9 +39,9 @@ const LIM_LABEL: Record<Limite35, string> = {
 
 function Card({ title, value, sub }: { title: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border bg-card p-5 shadow-xs">
+    <div className="rounded-lg border border-t-4 border-t-primary bg-card p-5 shadow-xs">
       <div className="text-sm text-muted-foreground">{title}</div>
-      <div className="mt-1 text-2xl font-semibold text-primary">{value}</div>
+      <div className="mt-1 text-2xl font-semibold text-foreground">{value}</div>
       {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
     </div>
   );
@@ -58,7 +58,7 @@ function Section({
   return (
     <section className="rounded-lg border bg-card shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
-        <h2 className="font-semibold text-foreground">{title}</h2>
+        <h2 className="border-l-4 border-primary pl-3 font-semibold text-foreground">{title}</h2>
         {right}
       </div>
       <div className="p-5">{children}</div>
@@ -235,7 +235,7 @@ function Index() {
   );
   const sel = "rounded-md border border-input bg-background px-3 py-2 text-sm";
   const btn =
-    "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90";
+    "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-dark";
 
   if (verRelatorio && linhas.length > 0) {
     const membrosRel = [...membros.values()]
@@ -280,16 +280,29 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <header className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-6 py-6">
-          <p className="text-xs uppercase tracking-widest opacity-80">Simulação</p>
-          <h1 className="text-2xl font-semibold">Simulador Ofício CNMP 57/2026 – PVTAC e GECJAO</h1>
+      <header className="border-b bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <img
+            src="/logo-mppi.png"
+            alt="MPPI – Ministério Público do Estado do Piauí"
+            className="h-12 w-auto"
+          />
+          <div className="text-right">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Simulação
+            </p>
+            <h1 className="text-xl font-semibold text-foreground">
+              Diferença de PVTAC e GECJAO – Ofício-Circular CNMP nº 57/2026
+            </h1>
+          </div>
         </div>
+        <div className="h-1.5 bg-primary" />
+        <div className="h-0.5 bg-primary-dark" />
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
         <Section title="1. Importação">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            <label className="cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-dark">
               Carregar arquivo CSV
               <input
                 type="file"
@@ -374,6 +387,7 @@ function Index() {
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="accent-primary"
                   checked={contaGecjao}
                   onChange={(e) => setContaGecjao(e.target.checked)}
                 />
@@ -384,6 +398,7 @@ function Index() {
                 <label key={c.key} className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
+                    className="accent-primary"
                     checked={categorias[c.key]}
                     onChange={(e) => setCategorias({ ...categorias, [c.key]: e.target.checked })}
                   />

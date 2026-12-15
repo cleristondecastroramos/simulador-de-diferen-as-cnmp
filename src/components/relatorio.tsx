@@ -45,13 +45,17 @@ type Props = {
   membros: LinhaMembro[];
 };
 
-const th = "border-b border-gray-400 px-2 py-1 text-left font-semibold";
+const th = "border-b-2 border-primary px-2 py-1 text-left font-semibold";
 const thr = th + " text-right";
 const td = "border-b border-gray-200 px-2 py-1";
 const tdr = td + " text-right tabular-nums";
 
 function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-6 mb-2 break-after-avoid text-base font-semibold">{children}</h2>;
+  return (
+    <h2 className="mt-6 mb-2 break-after-avoid border-l-4 border-primary pl-2 text-base font-semibold">
+      {children}
+    </h2>
+  );
 }
 
 /** Relatório do cenário escolhido, em página branca, pronto para imprimir ou salvar em PDF. */
@@ -71,8 +75,16 @@ export function Relatorio(p: Props) {
 
   return (
     <article className="relatorio mx-auto max-w-[210mm] bg-white p-10 text-[11px] leading-snug text-black shadow print:max-w-none print:p-0 print:shadow-none">
-      <header className="border-b-2 border-black pb-3">
-        <p className="text-[10px] uppercase tracking-widest">Simulação – não é o cálculo oficial</p>
+      <header className="pb-3">
+        <img
+          src="/logo-mppi.png"
+          alt="MPPI – Ministério Público do Estado do Piauí"
+          className="mb-3 h-11 w-auto"
+        />
+        <div className="mb-3 h-1 bg-primary" />
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-primary">
+          Simulação – não é o cálculo oficial
+        </p>
         <h1 className="mt-1 text-lg font-bold">
           Diferença de PVTAC e GECJAO – Ofício-Circular CNMP nº 57/2026
         </h1>
