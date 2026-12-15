@@ -58,7 +58,7 @@ const LIM_LABEL: Record<Limite35, string> = {
 
 function Card({ title, value, sub }: { title: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-t-4 border-t-primary bg-card p-5 shadow-xs">
+    <div className="rounded-lg border border-t-4 border-t-primary bg-card p-5">
       <div className="text-sm text-muted-foreground">{title}</div>
       <div className="mt-1 text-2xl font-semibold text-foreground">{value}</div>
       {sub && <div className="mt-1 text-xs text-muted-foreground">{sub}</div>}
@@ -75,7 +75,7 @@ function Section({
   right?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border bg-card shadow-xs">
+    <section className="rounded-lg border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
         <h2 className="border-l-4 border-primary pl-3 font-semibold text-foreground">{title}</h2>
         {right}
@@ -386,7 +386,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-muted/40">
       <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4 px-8 py-4">
           <img
             src="/logo-mppi.png"
             alt="MPPI – Ministério Público do Estado do Piauí"
@@ -404,7 +404,7 @@ function Index() {
         <div className="h-1.5 bg-primary" />
         <div className="h-0.5 bg-primary-dark" />
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+      <main className="w-full space-y-6 px-8 py-8">
         <Section title="1. Importação">
           <div className="flex flex-wrap items-center gap-4">
             <label className="cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-dark">
@@ -743,7 +743,7 @@ function Index() {
               </div>
             </Section>
             <Dialog open={!!membroAberto} onOpenChange={(o) => !o && setAberto(null)}>
-              <DialogContent className="max-h-[92vh] max-w-[min(96vw,1400px)] grid-cols-1 overflow-y-auto p-4 sm:p-6 [&>*]:min-w-0">
+              <DialogContent className="max-h-[92vh] max-w-[98vw] grid-cols-1 overflow-y-auto p-4 sm:p-6 [&>*]:min-w-0">
                 <DialogTitle className="sr-only">
                   Detalhamento de {membroAberto?.nome ?? ""}
                 </DialogTitle>

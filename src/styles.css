@@ -75,7 +75,7 @@
 
 :root {
   /* Identidade visual do MPPI: vermelho #C10927, vinho #650205, cinza #5A5A5A e preto */
-  --radius: 0.5rem;
+  --radius: 0rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.2 0 0);
   --card: oklch(1 0 0);
@@ -157,6 +157,27 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+/* Estilo brutalista: nenhum canto arredondado (cards, botões, campos, etiquetas, ícones) */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* Tabelas com linhas de grade pretas, finas e discretas */
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  border: 1px solid oklch(0 0 0 / 0.45) !important;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+thead th {
+  background-color: var(--color-muted);
 }
 
 /* Relatório para impressão (src/components/relatorio.tsx) */
