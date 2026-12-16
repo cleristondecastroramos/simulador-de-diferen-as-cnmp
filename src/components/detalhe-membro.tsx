@@ -4,6 +4,7 @@ import {
   brl,
   CATEGORIAS,
   CLASSIFICACAO,
+  tetoDaLinha,
   type Cenario,
   type Linha,
   type Resultado,
@@ -82,7 +83,8 @@ function MemoriaCalculo({
       (c) => ({ k: c.label, v: r.ind[c.key] }),
     ),
   ];
-  const baseLim = cen.limite === "subsidio" ? r.G : cen.teto;
+  const tetoL = tetoDaLinha(r, cen.teto);
+  const baseLim = cen.limite === "subsidio" ? r.G : tetoL;
   return (
     <div className={colunas ? "grid grid-cols-2 gap-2" : "space-y-3 text-sm"}>
       <Passo n={1} titulo="Base da PVTAC">
@@ -94,7 +96,11 @@ function MemoriaCalculo({
           rotulo="Base da PVTAC (limitada ao teto)"
           valor={brl(x.R)}
           forte
-          explica={baseP > cen.teto ? `A soma passa do teto (${brl(cen.teto)}).` : undefined}
+          explica={
+            baseP > tetoL
+              ? `A soma passa do teto (${brl(tetoL)}${tetoL !== cen.teto ? ", proporcional aos dias do mês" : ""}).`
+              : undefined
+          }
         />
       </Passo>
       <Passo n={2} titulo="PVTAC: paga × devida">

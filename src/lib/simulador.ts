@@ -34,6 +34,8 @@ export type Linha = {
   Q: number;
   /** teto informado no arquivo */
   N: number;
+  /** N ÷ teto predominante do arquivo (1 na maioria; menor que 1 quando o teto da linha é proporcional aos dias) */
+  fatorTeto?: number;
   ind: Record<CatKey, number>;
   /** diferença calculada pelo script do levantamento (sem limite de folga e sem limite de 35%), para conferência */
   ref: number | null;
@@ -128,7 +130,7 @@ export function parseCSV(text: string): Linha[] {
         falt.join(", "),
     );
   const ix = (c: string) => head.indexOf(c);
-  return lines.slice(1).map((l, i) => {
+  const rows = lines.slice(1).map((l, i) => {
     const p = splitLinha(l);
     const g = (c: string) => (p[ix(c)] ?? "").trim();
     const n = (c: string) => parseNum(g(c));
@@ -163,7 +165,23 @@ export function parseCSV(text: string): Linha[] {
       );
     return r;
   });
+  const t = tetoArquivo(rows);
+  for (const r of rows) r.fatorTeto = t > 0 && r.N > 0 ? r.N / t : 1;
+  return rows;
 }
+
+/** Teto predominante do arquivo (o valor de N mais frequente). */
+export function tetoArquivo(rows: { N: number }[]): number {
+  const cont = new Map<number, number>();
+  for (const r of rows) cont.set(r.N, (cont.get(r.N) ?? 0) + 1);
+  let melhor = 0;
+  let max = 0;
+  for (const [v, k] of cont) if (k > max) [melhor, max] = [v, k];
+  return melhor;
+}
+
+/** Teto aplicado à linha: o teto do cenário × a proporção da linha (teto proporcional aos dias). */
+export const tetoDaLinha = (r: Linha, teto: number) => teto * (r.fatorTeto ?? 1);
 
 /** Uma rubrica do contracheque, como veio da folha analítica. */
 export type Rubrica = {
@@ -269,7 +287,7 @@ export type Resultado = {
 
 export function espaco35(r: Linha, c: Cenario): number | null {
   if (c.limite === "nenhum") return null;
-  const base = c.limite === "subsidio" ? r.G : c.teto;
+  const base = c.limite === "subsidio" ? r.G : tetoDaLinha(r, c.teto);
   const ind =
     (c.contaGecjao ? r.L : 0) +
     CATEGORIAS.reduce((s, k) => s + (c.categorias[k.key] ? r.ind[k.key] : 0), 0);
@@ -277,7 +295,7 @@ export function espaco35(r: Linha, c: Cenario): number | null {
 }
 
 export function calcular(r: Linha, c: Cenario): Resultado {
-  const { R, S, T, U, V, W, X } = modelo(r, c.teto);
+  const { R, S, T, U, V, W, X } = modelo(r, tetoDaLinha(r, c.teto));
   const bruto = Math.max(0, V + W);
   const esp = espaco35(r, c);
   let exato = bruto;

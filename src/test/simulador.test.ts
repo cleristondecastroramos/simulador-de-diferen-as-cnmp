@@ -128,6 +128,23 @@ describe("arquivo", () => {
     expect(x!.ref).toBe(350);
     expect(calcular(x!, base).valor).toBe(350);
   });
+  it("teto proporcional na linha: segue o teto do cenário na mesma proporção", () => {
+    // Inativo fictício com 27 de 31 dias: teto da linha = 46366,19 × 27/31 = 40383,46.
+    // Proventos 36000 + irredutibilidade 10000 = 46000 → R = 40383,46; S = 0,35 × 40383,46 = 14134,21; V = 14134,21 − 12000
+    const inat =
+      "mai/2026;2;Beltrano;Inativo;Não;36000,00;10000,00;0,00;0,00;12000,00;0,00;0,00;40383,46;0,00;0,3500000000;0,0000000000;0,00;0,00;0,00;0,00;0,00;0,00;0,00;0,00;2134,211000";
+    const [a, b] = parseCSV(
+      cab + "\n" + lin + "\n" + lin.replace(";1;Fulano;", ";3;Sicrano;") + "\n" + inat,
+    );
+    expect(a!.fatorTeto).toBe(1);
+    const x = parseCSV(cab + "\n" + lin + "\n" + lin + "\n" + inat)[2]!;
+    expect(x.fatorTeto).toBeCloseTo(40383.46 / 46366.19, 12);
+    expect(calcular(x, base).R).toBeCloseTo(40383.46, 6);
+    expect(calcular(x, base).valor).toBe(2134.21);
+    // teto do cenário reduzido em 10%: o teto da linha cai na mesma proporção
+    expect(calcular(x, { ...base, teto: 46366.19 * 0.9 }).R).toBeCloseTo(40383.46 * 0.9, 6);
+    expect(b!.fatorTeto).toBe(1);
+  });
   it("recusa arquivo no formato antigo", () => {
     expect(() => parseCSV("competencia;matricula;nome\nmai/2026;1;X")).toThrow(/Colunas ausentes/);
   });

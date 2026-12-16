@@ -38,7 +38,7 @@ Aqui ficam os parâmetros da simulação. Todos os resultados abaixo são recalc
 
 ### Teto (R$)
 
-Ao carregar os dados, o campo recebe o teto que veio no arquivo. Altere-o para simular outro valor. O teto muda as bases da PVTAC e da GECJAO, a folga e, no caso de "35% do teto", o próprio limite.
+Ao carregar os dados, o campo recebe o teto que veio no arquivo (o valor mais frequente, se houver mais de um). Altere-o para simular outro valor. Uma linha com teto proporcional aos dias do mês acompanha a mudança na mesma proporção. O teto muda as bases da PVTAC e da GECJAO, a folga e, no caso de "35% do teto", o próprio limite.
 
 ### Indenizações que contam no limite de 35%
 

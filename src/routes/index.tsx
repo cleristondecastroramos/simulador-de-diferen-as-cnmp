@@ -5,6 +5,7 @@ import {
   parseCSV,
   parseContracheques,
   tipoArquivo,
+  tetoArquivo,
   type Rubrica,
   calcular,
   ordemComp,
@@ -138,7 +139,7 @@ function Index() {
     const base: Cenario = {
       folga: false,
       limite: "nenhum",
-      teto: comRef[0]!.N,
+      teto: tetoArquivo(comRef),
       contaGecjao: true,
       categorias: todasCategorias(),
     };
@@ -264,7 +265,8 @@ function Index() {
           const rows = parseCSV(txt);
           setLinhas(rows);
           setArquivo(f.name);
-          if (rows[0]?.N) setTetoTxt(num2(rows[0].N));
+          const t = tetoArquivo(rows);
+          if (t) setTetoTxt(num2(t));
         } else if (tipo === "contracheques") {
           setRubricas(parseContracheques(txt));
           setArquivoCC(f.name);
@@ -502,7 +504,7 @@ function Index() {
                 <label htmlFor="cen-teto" className="font-medium">
                   Teto (R$)
                 </label>
-                <AjudaTeto teto={teto} tetoArquivo={linhas[0]?.N ?? null} />
+                <AjudaTeto teto={teto} tetoArquivo={linhas.length ? tetoArquivo(linhas) : null} />
               </div>
               <input
                 id="cen-teto"

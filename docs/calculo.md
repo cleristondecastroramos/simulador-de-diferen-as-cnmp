@@ -32,7 +32,9 @@ As oito colunas `ind_*` detalham por tipo as verbas indenizatórias (M). A soma 
 
 ## 2. Fórmulas (colunas R a Y)
 
-Na tabela, _teto_ é o valor do campo **Teto (R$)** do cenário. Ao carregar o arquivo, esse campo recebe o teto do arquivo, e o usuário pode alterá-lo para simular outro valor.
+Na tabela, _teto_ é o teto da linha: o valor do campo **Teto (R$)** do cenário, multiplicado pela proporção da linha. Ao carregar o arquivo, o campo recebe o teto predominante do arquivo (o valor de N mais frequente), e o usuário pode alterá-lo para simular outro valor.
+
+A proporção da linha é `N da linha ÷ teto predominante`. Ela vale 1 na maioria das linhas. Fica menor que 1 quando o arquivo traz um teto proporcional aos dias do mês (por exemplo, 27 de 31 dias). Ao mudar o teto do cenário, o teto dessas linhas muda na mesma proporção.
 
 | Coluna | Nome                | Fórmula                                                                              |
 | ------ | ------------------- | ------------------------------------------------------------------------------------ |
@@ -71,7 +73,7 @@ espaço35 = MAX(0 ; 35% × base − indenizações que contam no limite)
 
 - **Sem limite:** não verifica os 35%.
 - **35% do subsídio:** `base = G`, o subsídio do próprio membro no mês.
-- **35% do teto:** `base = teto` do cenário.
+- **35% do teto:** `base = teto` da linha (o do cenário, na proporção da linha).
 
 As **indenizações que contam no limite** são escolhidas na seção 2 do app:
 
